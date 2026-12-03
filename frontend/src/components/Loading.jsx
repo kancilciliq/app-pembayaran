@@ -1,0 +1,20 @@
+export function Loading({ label = 'Memuat data...' }) {
+  return (
+    <div className="loading-state" role="status">
+      <span className="spinner" />
+      <p>{label}</p>
+    </div>
+  );
+}
+
+export function FullPageLoading() {
+  return (
+    <div className="full-page-loading">
+      <div className="brand-mark" aria-hidden="true">
+        <span>S</span>
+      </div>
+      <span className="spinner" />
+      <p>Menyiapkan SIBAYAR...</p>
+    </div>
+  );
+}
