@@ -17,7 +17,7 @@ const PAGE_META = {
 export function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
-  const meta = PAGE_META[location.pathname] || { eyebrow: 'SIBAYAR', title: 'Halaman' };
+  const meta = PAGE_META[location.pathname] || { eyebrow: 'APP-PEMBAYARAN', title: 'Halaman' };
 
   useEffect(() => {
     setSidebarOpen(false);

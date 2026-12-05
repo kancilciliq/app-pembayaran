@@ -161,10 +161,7 @@ export async function getStudentProfile(studentId) {
 
 export async function getStudentDashboard(studentId) {
   const period = await getCurrentPeriod();
-  const bills = await listStudentBills(studentId, {
-    academicYear: period.academic_year,
-    semester: period.semester,
-  });
+  const bills = await listStudentBills(studentId);
   const payments = await listPayments(
     { page: 1, limit: 5 },
     { forceStudentId: studentId },

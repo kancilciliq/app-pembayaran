@@ -70,14 +70,14 @@ export function StudentBills() {
           variant="outline"
           label="Total Tagihan"
           value={stats ? formatCurrency(stats.totalAmount) : '—'}
-          hint={`${stats?.totalBills || 0} tagihan periode aktif`}
+          hint={`${stats?.totalBills || 0} tagihan semua periode`}
           icon={ReceiptText}
         />
         <StatCard
           variant="outline"
           label="Sudah Dibayar"
           value={stats ? formatCurrency(stats.totalPaid) : '—'}
-          hint="Akumulasi pembayaran tunai"
+          hint="Akumulasi semua periode"
           icon={ReceiptText}
         />
         <StatCard
@@ -92,7 +92,7 @@ export function StudentBills() {
           variant="outline"
           label="Tagihan Lunas"
           value={stats ? `${stats.paidBills}/${stats.totalBills}` : '—'}
-          hint="Pada periode aktif"
+          hint="Semua periode"
           icon={ReceiptText}
         />
       </section>

@@ -3,7 +3,7 @@ import { addSheet, createWorkbook, sendWorkbook } from '../../utils/excel.js';
 import { getPaymentReport } from './reports.service.js';
 
 export const payments = asyncHandler(async (req, res) => {
-  const data = await getPaymentReport(req.query);
+  const data = await getPaymentReport(req.query, { paginate: true });
   res.json({ success: true, data });
 });
 

@@ -100,10 +100,20 @@ export async function getCurrentPeriod() {
   return rows[0] || { academic_year: '2026/2027', semester: 'Ganjil' };
 }
 
-export async function getBillSummary(query) {
-  const period = await getCurrentPeriod();
-  const academicYear = query.academicYear || period.academic_year;
-  const semester = query.semester || period.semester;
+export async function getBillSummary(query = {}) {
+  const hasPeriodFilter = Boolean(query.academicYear || query.semester);
+  let academicYear = null;
+  let semester = null;
+  let where = '';
+  const params = [];
+
+  if (hasPeriodFilter) {
+    const period = await getCurrentPeriod();
+    academicYear = query.academicYear || period.academic_year;
+    semester = query.semester || period.semester;
+    where = 'WHERE b.academic_year = ? AND b.semester = ?';
+    params.push(academicYear, semester);
+  }
 
   const [rows] = await pool.query(
     `SELECT
@@ -119,15 +129,15 @@ export async function getBillSummary(query) {
        SELECT bill_id, SUM(amount) AS paid_amount FROM payments
         WHERE voided_at IS NULL GROUP BY bill_id
      ) paid ON paid.bill_id = b.id
-     WHERE b.academic_year = ? AND b.semester = ?`,
-    [academicYear, semester],
+     ${where}`,
+    params,
   );
 
   const row = rows[0] || {};
   return {
     academicYear,
     semester,
-    periodLabel: `${semester} ${academicYear}`,
+    periodLabel: hasPeriodFilter ? `${semester} ${academicYear}` : 'Semua periode',
     billCount: toNumber(row.bill_count),
     totalAmount: roundMoney(row.total_amount),
     totalDiscount: roundMoney(row.total_discount),

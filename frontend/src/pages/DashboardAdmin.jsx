@@ -60,7 +60,11 @@ export function DashboardAdmin() {
           variant="outline"
           label="Siswa Terdaftar"
           value={stats.studentsTotal}
-          hint={`${stats.scholarshipStudents} siswa beasiswa`}
+          hint={
+            stats.graduatedStudents > 0
+              ? `${stats.scholarshipStudents} beasiswa`
+              : `${stats.scholarshipStudents} siswa beasiswa`
+          }
           icon={Users}
         />
         <StatCard
@@ -169,7 +173,7 @@ export function DashboardAdmin() {
                   <tr key={payment.id}>
                     <td>
                       <div className="person-cell">
-                        <span className="table-avatar">{initials(payment.studentName)}</span>
+                        {/* <span className="table-avatar">{initials(payment.studentName)}</span> */}
                         <div>
                           <strong>{payment.studentName}</strong>
                           <span>

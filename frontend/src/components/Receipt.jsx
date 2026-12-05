@@ -13,7 +13,9 @@ export function Receipt({ payment, settings }) {
   return (
     <div className="receipt-print receipt-card">
       <div className="receipt-school">
-        <div className="receipt-school-mark">S</div>
+        <div className="receipt-school-mark">
+          <img src="/logo.png" alt="" />
+        </div>
         <h3>{school.name}</h3>
         <p>
           {school.address}
@@ -55,6 +57,12 @@ export function Receipt({ payment, settings }) {
           <dt>Metode</dt>
           <dd>Tunai</dd>
         </div>
+        {payment.note ? (
+          <div>
+            <dt>Catatan</dt>
+            <dd>{payment.note}</dd>
+          </div>
+        ) : null}
       </dl>
 
       <div className="receipt-amount">

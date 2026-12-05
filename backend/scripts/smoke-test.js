@@ -322,6 +322,39 @@ async function run() {
     'login dengan password baru',
   );
 
+  const promoted = ok(
+    await call('/students/promote', {
+      method: 'POST',
+      token: adminToken,
+      body: { fromClass: '9Z', toClass: '9X' },
+    }),
+    'naik kelas massal',
+  );
+  assert.ok(promoted.data.updated >= 1, 'minimal 1 siswa harus dipindahkan');
+
+  const promotedStudent = ok(
+    await call(`/students/${studentId}`, { token: adminToken }),
+    'detail siswa setelah naik kelas',
+  );
+  assert.equal(promotedStudent.data.className, '9X');
+
+  const promoteSame = await call('/students/promote', {
+    method: 'POST',
+    token: adminToken,
+    body: { fromClass: '9X', toClass: '9X' },
+  });
+  assert.equal(promoteSame.status, 400, 'kelas asal dan tujuan sama harus ditolak');
+  console.log('  ok  naik kelas ke kelas yang sama ditolak');
+
+  ok(
+    await call('/students/promote', {
+      method: 'POST',
+      token: adminToken,
+      body: { fromClass: '9X', toClass: '9Z' },
+    }),
+    'kembalikan kelas siswa uji',
+  );
+
   console.log('\nSMOKE OK - semua alur utama berjalan.');
 }
 

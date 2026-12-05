@@ -1,8 +1,9 @@
 import ExcelJS from 'exceljs';
 
-const HEADER_FILL = 'FF1B5B39';
-const HEADER_TEXT = 'FFFFFFFF';
+const HEADER_FILL = null;
+const HEADER_TEXT = 'FFDCD3C1';
 const BORDER_COLOR = 'FFDCD3C1';
+const HEADER_PLAIN_TEXT = 'FF1B1B1B';
 
 export function createWorkbook() {
   const workbook = new ExcelJS.Workbook();
@@ -11,7 +12,7 @@ export function createWorkbook() {
   return workbook;
 }
 
-export function addSheet(workbook, { name, columns, rows = [], emptyMessage = null }) {
+export function addSheet(workbook, { name, columns, rows = [], emptyMessage = null, headerFill = HEADER_FILL }) {
   const worksheet = workbook.addWorksheet(name, {
     views: [{ state: 'frozen', ySplit: 1 }],
   });
@@ -27,12 +28,14 @@ export function addSheet(workbook, { name, columns, rows = [], emptyMessage = nu
 
   const headerRow = worksheet.getRow(1);
   headerRow.height = 24;
-  headerRow.font = { bold: true, color: { argb: HEADER_TEXT } };
-  headerRow.fill = {
-    type: 'pattern',
-    pattern: 'solid',
-    fgColor: { argb: HEADER_FILL },
-  };
+  headerRow.font = { bold: true, color: { argb: headerFill ? HEADER_TEXT : HEADER_PLAIN_TEXT } };
+  if (headerFill) {
+    headerRow.fill = {
+      type: 'pattern',
+      pattern: 'solid',
+      fgColor: { argb: headerFill },
+    };
+  }
   headerRow.alignment = { vertical: 'middle' };
 
   worksheet.eachRow((row, rowNumber) => {
@@ -64,7 +67,7 @@ export function addInstructions(workbook, lines, title = 'Petunjuk') {
   lines.forEach((line, index) => {
     const row = worksheet.addRow([line]);
     row.alignment = { wrapText: true, vertical: 'top' };
-    if (index === 0) row.font = { bold: true, size: 13, color: { argb: HEADER_FILL } };
+    if (index === 0) row.font = { bold: true, size: 13 };
   });
   return worksheet;
 }

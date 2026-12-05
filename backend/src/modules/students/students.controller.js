@@ -26,6 +26,11 @@ const studentSchema = z.object({
   status: z.enum(['reguler', 'beasiswa']).default('reguler'),
 });
 
+const promoteSchema = z.object({
+  fromClass: z.string().trim().min(1, 'Kelas asal wajib dipilih.').max(20),
+  toClass: z.string().trim().min(1, 'Kelas tujuan wajib diisi.').max(20),
+});
+
 const bulkSchema = z.object({
   students: z.array(studentSchema).min(1, 'Tidak ada data siswa.').max(500),
 });
@@ -94,6 +99,18 @@ export const bulk = [
   }),
 ];
 
+export const promote = [
+  validate(promoteSchema),
+  asyncHandler(async (req, res) => {
+    const data = await service.promoteStudents(req.body.fromClass, req.body.toClass);
+    res.json({
+      success: true,
+      data,
+      message: `${data.updated} siswa naik kelas dari ${data.fromClass} ke ${data.toClass}.`,
+    });
+  }),
+];
+
 export const resetPassword = asyncHandler(async (req, res) => {
   const result = await service.resetStudentPassword(Number(req.params.id));
   res.json({
@@ -105,7 +122,7 @@ export const resetPassword = asyncHandler(async (req, res) => {
 
 export const template = asyncHandler(async (_req, res) => {
   const workbook = createWorkbook();
-  addSheet(workbook, { name: 'Siswa', columns: STUDENT_COLUMNS, rows: [] });
+  addSheet(workbook, { name: 'Siswa', columns: STUDENT_COLUMNS, rows: [], headerFill: null });
   addInstructions(workbook, [
     'PETUNJUK IMPOR SISWA',
     '1. Isi data mulai baris kedua pada lembar "Siswa". Jangan mengubah baris judul.',

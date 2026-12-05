@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronDown, KeyRound, LogOut, Menu, ShieldCheck } from 'lucide-react';
+import { ChevronDown, Eye, EyeOff, KeyRound, LockKeyhole, LogOut, Menu, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { useSettings } from '../contexts/SettingsContext.jsx';
 import { useToast } from '../contexts/ToastContext.jsx';
@@ -15,6 +15,7 @@ export function Topbar({ title, eyebrow, onMenu }) {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [form, setForm] = useState({ currentPassword: '', newPassword: '', confirmation: '' });
   const [saving, setSaving] = useState(false);
   const menuRef = useRef(null);
@@ -92,7 +93,7 @@ export function Topbar({ title, eyebrow, onMenu }) {
                 <div className="dropdown-head">
                   <span className="eyebrow">Akun</span>
                   <strong>{user?.name}</strong>
-                  <small>{user?.email}</small>
+                  {/* <small>{user?.email}</small> */}
                 </div>
                 <button
                   type="button"
@@ -125,35 +126,68 @@ export function Topbar({ title, eyebrow, onMenu }) {
         <form onSubmit={submitPassword} className="form-stack">
           <label className="field">
             <span>Password saat ini</span>
-            <input
-              type="password"
-              value={form.currentPassword}
-              onChange={(event) => setForm({ ...form, currentPassword: event.target.value })}
-              required
-              autoComplete="current-password"
-            />
+            <div className="input-with-icon">
+              <LockKeyhole size={18} />
+              <input
+                type={showPassword ? 'text' : 'password'}
+                value={form.currentPassword}
+                onChange={(event) => setForm({ ...form, currentPassword: event.target.value })}
+                required
+                autoComplete="current-password"
+              />
+              <button
+                type="button"
+                className="input-action"
+                onClick={() => setShowPassword((value) => !value)}
+                aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
           </label>
           <label className="field">
             <span>Password baru</span>
-            <input
-              type="password"
-              value={form.newPassword}
-              onChange={(event) => setForm({ ...form, newPassword: event.target.value })}
-              minLength={8}
-              required
-              autoComplete="new-password"
-            />
+            <div className="input-with-icon">
+              <LockKeyhole size={18} />
+              <input
+                type={showPassword ? 'text' : 'password'}
+                value={form.newPassword}
+                onChange={(event) => setForm({ ...form, newPassword: event.target.value })}
+                minLength={8}
+                required
+                autoComplete="new-password"
+              />
+              <button
+                type="button"
+                className="input-action"
+                onClick={() => setShowPassword((value) => !value)}
+                aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
           </label>
           <label className="field">
             <span>Ulangi password baru</span>
-            <input
-              type="password"
-              value={form.confirmation}
-              onChange={(event) => setForm({ ...form, confirmation: event.target.value })}
-              minLength={8}
-              required
-              autoComplete="new-password"
-            />
+            <div className="input-with-icon">
+              <LockKeyhole size={18} />
+              <input
+                type={showPassword ? 'text' : 'password'}
+                value={form.confirmation}
+                onChange={(event) => setForm({ ...form, confirmation: event.target.value })}
+                minLength={8}
+                required
+                autoComplete="new-password"
+              />
+              <button
+                type="button"
+                className="input-action"
+                onClick={() => setShowPassword((value) => !value)}
+                aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
           </label>
           <div className="form-actions">
             <button type="button" className="button button-ghost" onClick={() => setPasswordOpen(false)}>

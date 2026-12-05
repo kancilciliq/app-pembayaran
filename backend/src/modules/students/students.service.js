@@ -194,6 +194,35 @@ export async function bulkCreateStudents(students) {
   return { created, skipped };
 }
 
+export async function promoteStudents(fromClass, toClass) {
+  const source = fromClass.trim();
+  const target = toClass.trim();
+  if (source === target) {
+    throw ApiError.badRequest('Kelas asal dan kelas tujuan tidak boleh sama.');
+  }
+
+  const [existing] = await pool.query(
+    'SELECT COUNT(*) AS total FROM students WHERE class_name = ?',
+    [source],
+  );
+  if (existing[0].total === 0) {
+    throw ApiError.badRequest(`Tidak ada siswa di kelas ${source}.`);
+  }
+
+  const [result] = await pool.query(
+    `UPDATE students SET class_name = ?
+      WHERE class_name = ?`,
+    [target, source],
+  );
+
+  return {
+    fromClass: source,
+    toClass: target,
+    updated: result.affectedRows,
+    skipped: existing[0].total - result.affectedRows,
+  };
+}
+
 export async function resetStudentPassword(id) {
   const [rows] = await pool.query(
     `SELECT u.id, s.nisn

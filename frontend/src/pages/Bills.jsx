@@ -27,6 +27,7 @@ import { formatCurrency, formatDate } from '../utils/format.js';
 const emptyGenerate = {
   scope: 'all',
   studentId: '',
+  className: '',
   billTypeId: '',
   academicYear: '2026/2027',
   semester: 'Ganjil',
@@ -66,6 +67,11 @@ export function Bills() {
   const types = typesApi.data?.data || [];
   const classes = classesApi.data?.data || [];
   const students = studentsApi.data?.items || [];
+  const billableStudents = students;
+  const beasiswaStudents = useMemo(
+    () => students.filter((student) => student.status === 'beasiswa'),
+    [students],
+  );
 
   const [generateOpen, setGenerateOpen] = useState(false);
   const [generateForm, setGenerateForm] = useState(emptyGenerate);
@@ -147,11 +153,18 @@ export function Bills() {
     setGenerateError('');
     setGenerating(true);
     try {
-      const payload = await api.post('/bills/generate', {
-        ...generateForm,
+      const body = {
+        scope: generateForm.scope,
         billTypeId: Number(generateForm.billTypeId),
+        academicYear: generateForm.academicYear,
+        semester: generateForm.semester,
         amount: Number(generateForm.amount),
-      });
+        dueDate: generateForm.dueDate || null,
+        notes: generateForm.notes || '',
+      };
+      if (generateForm.scope === 'student') body.studentId = Number(generateForm.studentId);
+      if (generateForm.scope === 'class') body.className = generateForm.className;
+      const payload = await api.post('/bills/generate', body);
       toast.success(payload.message);
       setGenerateOpen(false);
       reload({ silent: true });
@@ -247,14 +260,14 @@ export function Bills() {
           variant="outline"
           label="Total Tagihan"
           value={summary ? formatCurrency(summary.totalAmount) : '—'}
-          hint={summary ? `${summary.billCount} tagihan ${summary.periodLabel}` : 'Memuat...'}
+          hint={summary ? `${summary.billCount} tagihan · ${summary.periodLabel}` : 'Memuat...'}
           icon={ReceiptText}
         />
         <StatCard
           variant="outline"
           label="Sudah Dibayar"
           value={summary ? formatCurrency(summary.totalPaid) : '—'}
-          hint="Akumulasi pembayaran tunai"
+          hint="Akumulasi semua periode"
           icon={Wallet}
         />
         <StatCard
@@ -457,14 +470,21 @@ export function Bills() {
               <button
                 type="button"
                 className={generateForm.scope === 'all' ? 'is-active' : ''}
-                onClick={() => setGenerateForm({ ...generateForm, scope: 'all' })}
+                onClick={() => setGenerateForm({ ...generateForm, scope: 'all', studentId: '', className: '' })}
               >
                 Semua siswa
               </button>
               <button
                 type="button"
+                className={generateForm.scope === 'class' ? 'is-active' : ''}
+                onClick={() => setGenerateForm({ ...generateForm, scope: 'class', studentId: '', className: '' })}
+              >
+                Per kelas
+              </button>
+              <button
+                type="button"
                 className={generateForm.scope === 'student' ? 'is-active' : ''}
-                onClick={() => setGenerateForm({ ...generateForm, scope: 'student' })}
+                onClick={() => setGenerateForm({ ...generateForm, scope: 'student', className: '' })}
               >
                 Per siswa
               </button>
@@ -472,6 +492,23 @@ export function Bills() {
           </div>
 
           <div className="form-grid">
+            {generateForm.scope === 'class' && (
+              <label className="field">
+                <span>Kelas</span>
+                <select
+                  value={generateForm.className}
+                  onChange={(event) => setGenerateForm({ ...generateForm, className: event.target.value })}
+                  required
+                >
+                  <option value="">Pilih kelas</option>
+                  {classes.map((item) => (
+                    <option key={item} value={item}>
+                      Kelas {item}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             {generateForm.scope === 'student' && (
               <label className="field">
                 <span>Nama siswa</span>
@@ -481,7 +518,7 @@ export function Bills() {
                   required
                 >
                   <option value="">Pilih siswa</option>
-                  {students.map((student) => (
+                  {billableStudents.map((student) => (
                     <option key={student.id} value={student.id}>
                       {student.name} — {student.className} ({student.nisn})
                     </option>
@@ -565,7 +602,7 @@ export function Bills() {
         onClose={() => setDiscountOpen(false)}
         eyebrow="Keringanan"
         title="Potongan Biaya Tagihan"
-        subtitle="Potongan mengurangi nominal yang harus dibayar siswa."
+        subtitle="Hanya siswa berstatus beasiswa yang dapat diberi potongan."
         footer={
           <>
             <button type="button" className="button button-ghost" onClick={() => setDiscountOpen(false)}>
@@ -584,29 +621,32 @@ export function Bills() {
       >
         <div className="form-stack">
           <label className="field">
-            <span>Pilih siswa</span>
+            <span>Pilih siswa (beasiswa)</span>
             <select
               value={discountStudentId}
               onChange={(event) => setDiscountStudentId(event.target.value)}
             >
-              <option value="">Pilih siswa</option>
-              {students.map((student) => (
+              <option value="">Pilih siswa beasiswa</option>
+              {beasiswaStudents.map((student) => (
                 <option key={student.id} value={student.id}>
-                  {student.name} — {student.className} ({student.status})
+                  {student.name} — {student.className} ({student.nisn})
                 </option>
               ))}
             </select>
+            {beasiswaStudents.length === 0 && (
+              <small>Belum ada siswa berstatus beasiswa. Ubah status siswa menu Data Siswa.</small>
+            )}
           </label>
 
           {discountLoading ? (
             <Loading label="Memuat tagihan siswa..." />
           ) : discountBills.length === 0 ? (
             <EmptyState
-              title={discountStudentId ? 'Siswa ini belum punya tagihan' : 'Pilih siswa terlebih dahulu'}
+              title={discountStudentId ? 'Siswa ini belum punya tagihan' : 'Pilih siswa beasiswa terlebih dahulu'}
               message={
                 discountStudentId
-                  ? 'Buat tagihan lebih dulu dari menu Tambah Tagihan Otomatis.'
-                  : 'Daftar tagihan akan muncul setelah siswa dipilih.'
+                  ? 'Buat tagihan lebih dulu dari menu Tambah Tagihan.'
+                  : 'Daftar tagihan siswa beasiswa akan muncul setelah siswa dipilih.'
               }
             />
           ) : (

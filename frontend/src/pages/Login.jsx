@@ -32,9 +32,9 @@ export function Login() {
 
   function fillDemo(role) {
     if (role === 'admin') {
-      setForm({ identifier: 'admin@sibayar.local', password: 'Admin123!' });
+      setForm({ identifier: 'masukan username', password: 'masukan password!' });
     } else {
-      setForm({ identifier: '0071234569', password: '0071234569' });
+      setForm({ identifier: '', password: '' });
     }
     setError('');
   }
@@ -88,7 +88,7 @@ export function Login() {
             <Logo />
           </div>
           <span className="eyebrow">Selamat datang kembali</span>
-          <h2>Masuk ke SIKANCIL</h2>
+          <h2>Masuk ke APP-PEMBAYARAN</h2>
           {/* <p className="login-subtitle">
             Bendahara masuk dengan email. Siswa dan orang tua cukup memakai NISN dan
             password awalnya.
@@ -103,7 +103,7 @@ export function Login() {
                   type="text"
                   value={form.identifier}
                   onChange={(event) => setForm({ ...form, identifier: event.target.value })}
-                  placeholder="admin@sibayar.local atau 0071234569"
+                  placeholder="masukan username"
                   autoComplete="username"
                   required
                 />

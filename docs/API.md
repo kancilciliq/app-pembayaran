@@ -326,15 +326,18 @@ Contoh item:
 
 ### `GET /bills/summary`
 
-Query opsional: `academicYear`, `semester`. Default mengikuti periode aktif.
+Query opsional: `academicYear`, `semester`.
+
+- Tanpa query: ringkasan mengakumulasi **semua periode** (seluruh tahun ajaran dan semester), `periodLabel` menjadi `"Semua periode"`.
+- Dengan query salah satu atau keduanya: ringkasan difilter sesuai periode tersebut (yang tidak diisi diambil dari periode aktif).
 
 ```json
 {
   "success": true,
   "data": {
-    "academicYear": "2026/2027",
-    "semester": "Ganjil",
-    "periodLabel": "Ganjil 2026/2027",
+    "academicYear": null,
+    "semester": null,
+    "periodLabel": "Semua periode",
     "billCount": 42,
     "totalAmount": 41040000,
     "totalDiscount": 2862500,
@@ -490,7 +493,7 @@ Semua endpoint di bawah hanya untuk peran **student** dan otomatis dibatasi ke s
 | Endpoint | Fungsi |
 |---|---|
 | `GET /me` | Profil user yang login. |
-| `GET /me/dashboard` | Ringkasan dashboard siswa. |
+| `GET /me/dashboard` | Ringkasan dashboard siswa (statistik tagihan akumulasi semua periode). |
 | `GET /me/profile` | Profil siswa lengkap. |
 | `GET /me/bills` | Semua tagihan siswa + statistik. |
 | `GET /me/payments` | Riwayat pembayaran siswa + ringkasan. |
@@ -512,7 +515,6 @@ Contoh `GET /me/dashboard`:
     "stats": {
       "totalBills": 4,
       "totalAmount": 3792500,
-      "totalDiscount": 1287500,
       "totalPaid": 1455000,
       "remaining": 2337500,
       "paidBills": 2,

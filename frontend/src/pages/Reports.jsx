@@ -6,6 +6,7 @@ import { useSettings } from '../contexts/SettingsContext.jsx';
 import { useToast } from '../contexts/ToastContext.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 import { Loading } from '../components/Loading.jsx';
+import { Pagination } from '../components/Pagination.jsx';
 import { StatCard } from '../components/StatCard.jsx';
 import { formatCurrency, formatDate, monthLabel, printArea } from '../utils/format.js';
 
@@ -15,14 +16,16 @@ export function Reports() {
   const [month, setMonth] = useState('');
   const [className, setClassName] = useState('');
   const [billTypeId, setBillTypeId] = useState('');
+  const [page, setPage] = useState(1);
 
   const filterParams = useMemo(() => {
     const params = {};
     if (month) params.month = month;
     if (className) params.className = className;
     if (billTypeId) params.billTypeId = billTypeId;
+    params.page = String(page);
     return params;
-  }, [month, className, billTypeId]);
+  }, [month, className, billTypeId, page]);
 
   const query = new URLSearchParams(filterParams).toString();
   const { data, loading, error, reload } = useApi(`/reports/payments${query ? `?${query}` : ''}`);
@@ -32,6 +35,7 @@ export function Reports() {
   const report = data?.data;
   const items = report?.items || [];
   const summary = report?.summary;
+  const meta = report?.meta;
   const classes = classesApi.data?.data || [];
   const types = typesApi.data?.data || [];
   const selectedType = types.find((type) => String(type.id) === String(billTypeId));
@@ -216,6 +220,11 @@ export function Reports() {
                 </tr>
               </tfoot>
             </table>
+          </div>
+        )}
+        {meta && meta.totalPages > 1 && (
+          <div className="table-wrap">
+            <Pagination meta={meta} onPage={setPage} />
           </div>
         )}
       </section>

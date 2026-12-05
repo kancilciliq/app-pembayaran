@@ -8,6 +8,7 @@ import {
   Printer,
   ReceiptText,
   Search,
+  Trash2,
   TrendingUp,
   Users,
   Wallet,
@@ -74,7 +75,9 @@ export function Payments() {
   const [loadingBills, setLoadingBills] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
-  const [receipt, setReceipt] = useState(null);
+  const [queue, setQueue] = useState([]);
+  const [receipts, setReceipts] = useState([]);
+  const [receiptIndex, setReceiptIndex] = useState(0);
   const [receiptLoading, setReceiptLoading] = useState(false);
 
   const [studentQuery, setStudentQuery] = useState('');
@@ -113,6 +116,16 @@ export function Payments() {
   }, []);
 
   const selectedBill = studentBills.find((bill) => String(bill.id) === String(form.billId));
+  const availableFor = (bill, list = queue) =>
+    Math.max(
+      0,
+      bill.remaining -
+        list
+          .filter((entry) => String(entry.billId) === String(bill.id))
+          .reduce((sum, entry) => sum + Number(entry.amount), 0),
+    );
+  const selectedAvailable = selectedBill ? availableFor(selectedBill) : 0;
+  const queueTotal = queue.reduce((sum, entry) => sum + Number(entry.amount), 0);
   const periods = Array.from(
     new Map(
       studentBills.map((bill) => [
@@ -134,6 +147,7 @@ export function Payments() {
     setFormError('');
     setStudentQuery('');
     setShowSuggestions(false);
+    setQueue([]);
   }
 
   function openForm() {
@@ -154,6 +168,7 @@ export function Payments() {
     if (form.studentId) {
       setForm({ ...emptyForm, paidAt: todayValue() });
       setStudentBills([]);
+      setQueue([]);
     }
   }
 
@@ -163,6 +178,7 @@ export function Payments() {
     setShowSuggestions(false);
     setForm({ ...emptyForm, studentId, paidAt: todayValue() });
     setStudentBills([]);
+    setQueue([]);
     if (!studentId) return;
     setLoadingBills(true);
     try {
@@ -215,32 +231,107 @@ export function Payments() {
     });
   }
 
+  function validateCurrentEntry() {
+    if (!selectedBill) return 'Pilih tagihan yang akan dibayar.';
+    const amount = Number(form.amount);
+    if (!amount || amount <= 0) return 'Jumlah bayar harus lebih dari 0.';
+    if (amount > selectedAvailable) {
+      return `Jumlah bayar melebihi sisa tagihan (${formatCurrency(selectedAvailable)}).`;
+    }
+    return '';
+  }
+
+  function addQueueEntry() {
+    const problem = validateCurrentEntry();
+    if (problem) {
+      setFormError(problem);
+      return;
+    }
+    const entry = {
+      uid: `${Date.now()}-${queue.length}`,
+      billId: Number(form.billId),
+      billType: selectedBill.billType,
+      periodLabel: `${selectedBill.semester} ${selectedBill.academicYear}`,
+      amount: Number(form.amount),
+      paidAt: form.paidAt,
+      note: form.note,
+    };
+    const nextQueue = [...queue, entry];
+    setQueue(nextQueue);
+    setFormError('');
+
+    const takenIds = new Set(nextQueue.map((item) => String(item.billId)));
+    const free = studentBills.filter(
+      (bill) => !takenIds.has(String(bill.id)) && availableFor(bill, nextQueue) > 0,
+    );
+    const nextBill =
+      free.find((bill) => `${bill.academicYear}|${bill.semester}` === form.periodKey) || free[0];
+
+    if (nextBill) {
+      setForm({
+        ...form,
+        periodKey: `${nextBill.academicYear}|${nextBill.semester}`,
+        billTypeId: String(nextBill.billTypeId),
+        billId: String(nextBill.id),
+        amount: availableFor(nextBill, nextQueue),
+        note: '',
+      });
+    } else {
+      setForm({ ...form, billTypeId: '', billId: '', amount: '', note: '' });
+    }
+    toast.success('Pembayaran ditambahkan ke daftar. Pilih jenis tagihan berikutnya.');
+  }
+
+  function removeQueue(uid) {
+    setQueue((current) => current.filter((entry) => entry.uid !== uid));
+    setFormError('');
+  }
+
   async function submitPayment(event) {
     event.preventDefault();
     setFormError('');
-    if (!selectedBill) {
-      setFormError('Pilih tagihan yang akan dibayar.');
+    const problem = validateCurrentEntry();
+    if (problem) {
+      setFormError(problem);
       return;
     }
-    if (Number(form.amount) > selectedBill.remaining) {
-      setFormError(`Jumlah bayar melebihi sisa tagihan (${formatCurrency(selectedBill.remaining)}).`);
-      return;
-    }
+    const entries = [
+      ...queue,
+      { billId: Number(form.billId), amount: Number(form.amount), paidAt: form.paidAt, note: form.note },
+    ];
     setSaving(true);
+    const saved = [];
     try {
-      const payload = await api.post('/payments', {
-        billId: Number(form.billId),
-        amount: Number(form.amount),
-        paidAt: form.paidAt,
-        note: form.note,
-      });
-      toast.success(payload.message);
+      for (const entry of entries) {
+        const payload = await api.post('/payments', {
+          billId: entry.billId,
+          amount: entry.amount,
+          paidAt: entry.paidAt,
+          note: entry.note,
+        });
+        saved.push(payload.data);
+      }
+      toast.success(
+        entries.length > 1 ? `${entries.length} pembayaran berhasil dicatat.` : saved[0].message,
+      );
       setFormOpen(false);
-      setReceipt(payload.data);
+      setQueue([]);
+      setReceipts(saved);
+      setReceiptIndex(0);
       reload({ silent: true });
       summaryApi.reload({ silent: true });
     } catch (requestError) {
-      setFormError(requestError.message);
+      if (saved.length > 0) {
+        const remaining = entries.slice(saved.length, entries.length - 1);
+        setQueue(remaining.map((entry, index) => ({ ...entry, uid: `${Date.now()}-${index}` })));
+        setFormError(
+          `${saved.length} pembayaran tersimpan, sisanya belum. ${requestError.message}`,
+        );
+        reload({ silent: true });
+        summaryApi.reload({ silent: true });
+      } else {
+        setFormError(requestError.message);
+      }
     } finally {
       setSaving(false);
     }
@@ -250,7 +341,8 @@ export function Payments() {
     setReceiptLoading(true);
     try {
       const payload = await api.get(`/payments/${paymentId}`);
-      setReceipt(payload.data);
+      setReceipts([payload.data]);
+      setReceiptIndex(0);
     } catch (requestError) {
       toast.error(requestError.message);
     } finally {
@@ -466,7 +558,7 @@ export function Payments() {
                       <td className="mono">{payment.receiptNumber}</td>
                       <td>
                         <div className="person-cell">
-                          <span className="table-avatar">{initials(payment.studentName)}</span>
+                          {/* <span className="table-avatar">{initials(payment.studentName)}</span> */}
                           <div>
                             <strong>{payment.studentName}</strong>
                             <span>{payment.nisn}</span>
@@ -538,14 +630,18 @@ export function Payments() {
         onClose={() => setFormOpen(false)}
         eyebrow="Pembayaran"
         title="Pembayaran Baru"
-        subtitle="Pilih siswa, semester, dan jenis tagihan. Jumlah bayar boleh sebagian."
+        subtitle="Pilih siswa, semester, dan jenis tagihan. Klik Tambah bila membayar lebih dari satu jenis tagihan."
         footer={
           <>
             <button type="button" className="button button-ghost" onClick={() => setFormOpen(false)}>
               Batal
             </button>
             <button type="submit" form="payment-form" className="button button-primary" disabled={saving}>
-              {saving ? 'Menyimpan...' : 'Simpan & Buat Kuitansi'}
+              {saving
+                ? 'Menyimpan...'
+                : queue.length > 0
+                  ? `Simpan ${queue.length + 1} Pembayaran`
+                  : 'Simpan & Buat Kuitansi'}
             </button>
           </>
         }
@@ -651,6 +747,12 @@ export function Payments() {
                     <span>Sisa tagihan</span>
                     <strong>{formatCurrency(selectedBill.remaining)}</strong>
                   </div>
+                  {selectedAvailable < selectedBill.remaining && (
+                    <div className="highlight">
+                      <span>Tersisa untuk dibayar</span>
+                      <strong>{formatCurrency(selectedAvailable)}</strong>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="inline-note">
@@ -696,34 +798,122 @@ export function Payments() {
 
           {selectedBill && Number(form.amount) > 0 && (
             <p className="form-hint">
-              Sisa setelah pembayaran:{' '}
-              <strong>{formatCurrency(Math.max(0, selectedBill.remaining - Number(form.amount)))}</strong>
+              Sisa setelah pembayaran ini:{' '}
+              <strong>{formatCurrency(Math.max(0, selectedAvailable - Number(form.amount)))}</strong>
             </p>
           )}
+
+          {queue.length > 0 && (
+            <div className="payment-queue">
+              <div className="queue-head">
+                <strong>Daftar pembayaran ({queue.length})</strong>
+                <span>Total {formatCurrency(queueTotal)}</span>
+              </div>
+              {queue.map((entry) => (
+                <div className="queue-row" key={entry.uid}>
+                  <div>
+                    <strong>{entry.billType}</strong>
+                    <span>
+                      {entry.periodLabel} · {formatCurrency(entry.amount)}
+                      {entry.note ? ` · ${entry.note}` : ''}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="icon-button danger"
+                    onClick={() => removeQueue(entry.uid)}
+                    title="Hapus dari daftar"
+                    aria-label={`Hapus pembayaran ${entry.billType}`}
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+              ))}
+              <p className="queue-note">
+                Semua pembayaran pada daftar disimpan sekaligus, masing-masing mendapat kuitansi
+                sendiri.
+              </p>
+            </div>
+          )}
+
+          <div className="form-actions left">
+            <button
+              type="button"
+              className="button button-ghost"
+              onClick={addQueueEntry}
+              disabled={saving || !selectedBill}
+            >
+              <Plus size={16} />
+              Tambah pembayaran
+            </button>
+            <small className="form-hint">
+              Klik Tambah untuk menyimpan pembayaran ini lalu lanjut ke jenis tagihan berikutnya.
+            </small>
+          </div>
 
           {formError && <div className="form-error">{formError}</div>}
         </form>
       </Modal>
 
       <Modal
-        open={Boolean(receipt)}
-        onClose={() => setReceipt(null)}
+        open={receipts.length > 0}
+        onClose={() => {
+          setReceipts([]);
+          setReceiptIndex(0);
+        }}
         eyebrow="Bukti pembayaran"
         title="Pembayaran Berhasil"
-        subtitle="Periksa bukti, lalu cetak untuk diberikan kepada siswa."
+        subtitle={
+          receipts.length > 1
+            ? `Kuitansi ${receiptIndex + 1} dari ${receipts.length} · periksa lalu cetak satu per satu.`
+            : 'Periksa bukti, lalu cetak untuk diberikan kepada siswa.'
+        }
         footer={
           <>
-            <button type="button" className="button button-ghost" onClick={() => setReceipt(null)}>
+            <button
+              type="button"
+              className="button button-ghost"
+              onClick={() => {
+                setReceipts([]);
+                setReceiptIndex(0);
+              }}
+            >
               Selesai
             </button>
-            <button type="button" className="button button-primary" onClick={() => printArea('receipt')}>
+            {receipts.length > 1 && (
+              <button
+                type="button"
+                className="button button-ghost"
+                onClick={() => setReceiptIndex((index) => Math.max(0, index - 1))}
+                disabled={receiptIndex === 0}
+              >
+                Sebelumnya
+              </button>
+            )}
+            {receipts.length > 1 && (
+              <button
+                type="button"
+                className="button button-ghost"
+                onClick={() =>
+                  setReceiptIndex((index) => Math.min(receipts.length - 1, index + 1))
+                }
+                disabled={receiptIndex === receipts.length - 1}
+              >
+                Berikutnya
+              </button>
+            )}
+            <button
+              type="button"
+              className="button button-primary"
+              onClick={() => printArea('receipt')}
+            >
               <Printer size={18} />
               Cetak Bukti
             </button>
           </>
         }
       >
-        <Receipt payment={receipt} settings={settings} />
+        <Receipt payment={receipts[receiptIndex]} settings={settings} />
       </Modal>
 
       <Modal

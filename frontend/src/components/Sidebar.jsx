@@ -40,9 +40,9 @@ export function Sidebar({ open, onClose }) {
       <aside className={`sidebar ${open ? 'is-open' : ''}`}>
         <div className="sidebar-head">
           <Logo />
-          <button type="button" className="icon-button sidebar-close" onClick={onClose} aria-label="Tutup menu">
+          {/* <button type="button" className="icon-button sidebar-close" onClick={onClose} aria-label="Tutup menu">
             <X size={20} />
-          </button>
+          </button> */}
         </div>
 
         <nav className="sidebar-nav" aria-label="Menu utama">

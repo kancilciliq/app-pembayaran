@@ -79,6 +79,21 @@ async function ensurePaymentVoidColumns(connection) {
   }
 }
 
+async function ensureStudentStatusValues(connection) {
+  const [rows] = await connection.query(
+    `SELECT COLUMN_TYPE AS column_type FROM information_schema.columns
+      WHERE table_schema = DATABASE() AND table_name = 'students' AND column_name = 'status'
+      LIMIT 1`,
+  );
+  const columnType = rows[0]?.column_type || '';
+  if (columnType.includes('lulus')) {
+    await connection.query("UPDATE students SET status = 'reguler' WHERE status = 'lulus'");
+    await connection.query(
+      "ALTER TABLE students MODIFY status ENUM('reguler', 'beasiswa') NOT NULL DEFAULT 'reguler'",
+    );
+  }
+}
+
 async function run() {
   const connection = await mysql.createConnection(baseConfig);
   try {
@@ -92,6 +107,7 @@ async function run() {
     await connection.query(schema);
 
     await ensurePaymentVoidColumns(connection);
+    await ensureStudentStatusValues(connection);
 
     await connection.query(
       `INSERT INTO school_settings

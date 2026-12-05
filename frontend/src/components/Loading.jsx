@@ -11,10 +11,10 @@ export function FullPageLoading() {
   return (
     <div className="full-page-loading">
       <div className="brand-mark" aria-hidden="true">
-        <span>S</span>
+        <img src="/logo.png" alt="" />
       </div>
       <span className="spinner" />
-      <p>Menyiapkan SIBAYAR...</p>
+      <p>Menyiapkan APP-PEMBAYARAN...</p>
     </div>
   );
 }

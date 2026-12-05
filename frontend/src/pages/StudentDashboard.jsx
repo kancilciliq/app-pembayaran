@@ -45,22 +45,21 @@ export function StudentDashboard() {
 
   if (!dashboard) return null;
 
-  const { profile, stats, bills, recentPayments, period } = dashboard;
+  const { profile, stats, bills, recentPayments } = dashboard;
   const paidPercent =
     stats.totalAmount > 0 ? Math.round((stats.totalPaid / stats.totalAmount) * 100) : 0;
   const outstanding = bills.filter((bill) => bill.remaining > 0).slice(0, 5);
-  const firstName = profile?.name?.split(' ')[0] || 'Siswa';
 
   return (
     <div className="page-stack">
       <section className={`student-hero ${stats.remaining > 0 ? 'has-debt' : 'is-clear'}`}>
         <div className="student-hero-copy">
-          <span className="eyebrow light">Semester {period.semester} {period.academicYear}</span>
-          <h2>Halo, {firstName}.</h2>
+          <span className="eyebrow light">Akumulasi semua periode</span>
+          <h2>Halo, {profile?.name || 'Siswa'}.</h2>
           <p>
             {stats.remaining > 0
               ? `Masih ada ${stats.outstandingBills} tagihan yang perlu diselesaikan. Pembayaran dilakukan tunai di loket sekolah.`
-              : 'Semua tagihan periode ini sudah lunas. Terima kasih atas pembayaran tepat waktu.'}
+              : 'Semua tagihan sudah lunas. Terima kasih atas pembayaran tepat waktu.'}
           </p>
           <Link to="/portal/tanggungan" className="button button-gold">
             Lihat tanggungan
@@ -79,7 +78,7 @@ export function StudentDashboard() {
           variant="outline"
           label="Total Tagihan"
           value={formatCurrency(stats.totalAmount)}
-          hint={`${stats.totalBills} tagihan periode ini`}
+          hint={`${stats.totalBills} tagihan semua periode`}
           icon={ReceiptText}
         />
         <StatCard
@@ -137,7 +136,7 @@ export function StudentDashboard() {
           <EmptyState
             icon={BadgeCheck}
             title="Tidak ada tunggakan"
-            message="Semua tagihan pada periode aktif sudah lunas."
+            message="Semua tagihan sudah lunas."
           />
         ) : (
           <div className="table-wrap">

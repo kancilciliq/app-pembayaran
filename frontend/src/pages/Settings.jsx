@@ -31,8 +31,6 @@ export function Settings() {
       name: settings.name || '',
       address: settings.address || '',
       phone: settings.phone || '',
-      treasurerName: settings.treasurerName || '',
-      headmasterName: settings.headmasterName || '',
       academicYear: settings.academicYear || '',
       semester: settings.semester || 'Ganjil',
       receiptPrefix: settings.receiptPrefix || 'SB',
@@ -150,23 +148,6 @@ export function Settings() {
                 <small>Contoh: SB menjadi SB.2026.001</small>
               </label>
             </div>
-            <div className="form-grid">
-              <label className="field">
-                <span>Nama bendahara</span>
-                <input
-                  value={form.treasurerName}
-                  onChange={(event) => setForm({ ...form, treasurerName: event.target.value })}
-                />
-              </label>
-              <label className="field">
-                <span>Nama kepala sekolah</span>
-                <input
-                  value={form.headmasterName}
-                  onChange={(event) => setForm({ ...form, headmasterName: event.target.value })}
-                />
-              </label>
-            </div>
-
             <div className="form-divider" />
 
             <div className="panel-head compact-head">

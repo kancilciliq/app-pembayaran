@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  ArrowUpRight,
   Download,
   FileSpreadsheet,
   KeyRound,
@@ -19,7 +20,7 @@ import { Loading } from '../components/Loading.jsx';
 import { Modal } from '../components/Modal.jsx';
 import { ConfirmDialog } from '../components/ConfirmDialog.jsx';
 import { Pagination } from '../components/Pagination.jsx';
-import { formatDate, initials } from '../utils/format.js';
+import { formatDate } from '../utils/format.js';
 
 const emptyForm = {
   nisn: '',
@@ -68,6 +69,11 @@ export function Students() {
   const [importErrors, setImportErrors] = useState([]);
   const [importing, setImporting] = useState(false);
   const [importResult, setImportResult] = useState(null);
+
+  const [promoteOpen, setPromoteOpen] = useState(false);
+  const [promoteForm, setPromoteForm] = useState({ fromClass: '', toClass: '' });
+  const [promoting, setPromoting] = useState(false);
+  const [promoteError, setPromoteError] = useState('');
 
   function openCreate() {
     setEditing(null);
@@ -182,7 +188,7 @@ export function Students() {
     if (!file) return;
     if (!/\.xlsx$/i.test(file.name)) {
       setImportFile(null);
-      setImportErrors(['Gunakan file Excel .xlsx hasil template SIBAYAR.']);
+      setImportErrors(['Gunakan file Excel .xlsx hasil template APP-PEMBAYARAN.']);
       return;
     }
     setImportFile(file);
@@ -214,6 +220,29 @@ export function Students() {
       .writeText(`NISN: ${accountInfo.nisn}\nPassword: ${accountInfo.initialPassword}`)
       .then(() => toast.success('Detail akun disalin.'))
       .catch(() => toast.error('Tidak bisa menyalin otomatis. Silakan salin manual.'));
+  }
+
+  function openPromote() {
+    setPromoteForm({ fromClass: '', toClass: '' });
+    setPromoteError('');
+    setPromoteOpen(true);
+  }
+
+  async function submitPromote(event) {
+    event.preventDefault();
+    setPromoteError('');
+    setPromoting(true);
+    try {
+      const payload = await api.post('/students/promote', promoteForm);
+      toast.success(payload.message || 'Kelas siswa diperbarui.');
+      setPromoteOpen(false);
+      reload({ silent: true });
+      classesApi.reload({ silent: true });
+    } catch (requestError) {
+      setPromoteError(requestError.message);
+    } finally {
+      setPromoting(false);
+    }
   }
 
   return (
@@ -270,6 +299,10 @@ export function Students() {
           <button type="button" className="button button-ghost" onClick={downloadExcel}>
             <FileSpreadsheet size={18} />
             Ekspor Excel
+          </button>
+          <button type="button" className="button button-ghost" onClick={openPromote}>
+            <ArrowUpRight size={18} />
+            Naik Kelas
           </button>
           <button type="button" className="button button-primary" onClick={openCreate}>
             <Plus size={18} />
@@ -334,10 +367,11 @@ export function Students() {
                       <td className="mono">{student.nisn}</td>
                       <td>
                         <div className="person-cell">
-                          <span className="table-avatar">{initials(student.name)}</span>
                           <div>
                             <strong>{student.name}</strong>
-                            <span>{student.status === 'beasiswa' ? 'Penerima keringanan' : 'Siswa reguler'}</span>
+                            <span>
+                              {student.status === 'beasiswa' ? 'Penerima keringanan' : 'Siswa reguler'}
+                            </span>
                           </div>
                         </div>
                       </td>
@@ -621,6 +655,70 @@ export function Students() {
             <p>Siswa atau orang tua masuk memakai NISN dan password awal tersebut.</p>
           </div>
         )}
+      </Modal>
+
+      <Modal
+        open={promoteOpen}
+        onClose={() => setPromoteOpen(false)}
+        eyebrow="Data siswa"
+        title="Naik Kelas Massal"
+        subtitle="Pindahkan semua siswa aktif dari kelas asal ke kelas tujuan."
+        size="sm"
+        footer={
+          <>
+            <button type="button" className="button button-ghost" onClick={() => setPromoteOpen(false)}>
+              Batal
+            </button>
+            <button
+              type="submit"
+              form="promote-form"
+              className="button button-primary"
+              disabled={promoting}
+            >
+              {promoting ? 'Memproses...' : 'Proses Naik Kelas'}
+            </button>
+          </>
+        }
+      >
+        <form id="promote-form" className="form-stack" onSubmit={submitPromote}>
+          <div className="form-grid">
+            <label className="field">
+              <span>Kelas asal</span>
+              <select
+                value={promoteForm.fromClass}
+                onChange={(event) => setPromoteForm({ ...promoteForm, fromClass: event.target.value })}
+                required
+              >
+                <option value="">Pilih kelas</option>
+                {classes.map((item) => (
+                  <option key={item} value={item}>
+                    Kelas {item}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <span>Kelas tujuan</span>
+              <input
+                value={promoteForm.toClass}
+                onChange={(event) => setPromoteForm({ ...promoteForm, toClass: event.target.value })}
+                placeholder="Contoh: 8A"
+                list="promote-class-options"
+                required
+              />
+              <datalist id="promote-class-options">
+                {classes.map((item) => (
+                  <option key={item} value={item} />
+                ))}
+              </datalist>
+            </label>
+          </div>
+          <p className="form-hint">
+            Siswa berstatus aktif tidak ikut dipindahkan. Tagihan dan pembayaran lama
+            tetap tersimpan dan tidak berubah.
+          </p>
+          {promoteError && <div className="form-error">{promoteError}</div>}
+        </form>
       </Modal>
 
       <ConfirmDialog

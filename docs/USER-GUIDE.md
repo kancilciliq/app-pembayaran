@@ -115,11 +115,14 @@ Aturan:
 
 Buka menu **Tagihan**.
 
+Empat kartu ringkasan di atas tabel — **Total Tagihan**, **Sudah Dibayar**, **Potongan**, dan **Sisa Tunggakan** — menjumlah **seluruh periode** (semua tahun ajaran dan semester), tidak hanya periode aktif, sehingga cocok dengan daftar tagihan di bawahnya yang juga menampilkan semua periode.
+
 ### Membuat tagihan
 
 1. Klik kartu **Tambah Tagihan**.
 2. Pilih target:
-   - **Semua siswa**, atau
+   - **Semua siswa**,
+   - **Per kelas** lalu pilih **Kelas**, atau
    - **Per siswa** lalu pilih **Nama siswa**.
 3. Pilih **jenis tagihan**.
 4. Isi **tahun ajaran** dan **semester**.
@@ -144,7 +147,7 @@ Kolom **Sisa** adalah nominal setelah dikurangi potongan dan pembayaran.
 ### Memberi potongan (keringanan)
 
 1. Klik kartu **Potongan Biaya Tagihan**.
-2. Pilih siswa.
+2. Pilih siswa. Daftar hanya berisi siswa berstatus **beasiswa**.
 3. Daftar tagihan siswa akan muncul.
 4. Isi nominal potongan pada tagihan yang diinginkan.
 5. Perhatikan **Sisa** yang dihitung otomatis.
@@ -162,7 +165,7 @@ Aturan:
 2. File Excel berisi **No, NISN, Siswa, Kelas, Jumlah Tanggungan, Status** akan terunduh.
 3. Buka di Excel untuk dicetak atau dikirim ke kepala sekolah.
 
-**Jumlah Tanggungan** adalah total seluruh jenis tagihan siswa pada periode aktif setelah dikurangi potongan.
+**Jumlah Tanggungan** adalah total seluruh jenis tagihan siswa (semua periode) setelah dikurangi potongan.
 
 ### Menghapus tagihan
 
@@ -183,13 +186,14 @@ Buka menu **Pembayaran**.
 6. Isi **jumlah bayar**. Bisa penuh atau sebagian.
 7. Pilih **tanggal bayar** (tidak boleh melewati hari ini).
 8. Tambahkan catatan bila perlu.
-9. Klik **Simpan & Buat Kuitansi**.
+9. **Banyak jenis tagihan sekaligus?** Klik **Tambah pembayaran** — pembayaran masuk ke daftar, lalu pilih jenis tagihan berikutnya untuk siswa yang sama. Ulangi sesuai kebutuhan.
+10. Klik **Simpan & Buat Kuitansi** (berubah menjadi **Simpan N Pembayaran** bila daftar terisi).
 
 Setelah tersimpan:
 
 - Nomor kuitansi dibuat otomatis, contoh `SB.2026.019`.
 - Modal kuitansi muncul dengan status **LUNAS** atau **SEBAGIAN**.
-- Klik **Cetak Bukti** untuk mencetak.
+- Bila ada lebih dari satu pembayaran, gunakan **Sebelumnya** / **Berikutnya** untuk menelusuri tiap kuitansi, lalu **Cetak Bukti** satu per satu.
 - Klik **Selesai** untuk menutup.
 
 ### Mencetak ulang kuitansi
@@ -249,15 +253,22 @@ Isi:
 - Nama sekolah
 - Alamat
 - Telepon
-- Nama bendahara
-- Nama kepala sekolah
 - Prefix kuitansi (1–5 karakter)
 
 Klik **Simpan Pengaturan**. Data ini dipakai pada kop kuitansi.
 
+### Profil bendahara
+
+Panel terpisah di halaman Pengaturan untuk mengubah:
+
+- **Nama bendahara**
+- **Nama kepala sekolah**
+
+Klik **Simpan Profil Bendahara**. Nama ini dipakai pada kuitansi dan laporan.
+
 ### Periode aktif
 
-Isi **tahun ajaran** dan **semester**. Dashboard, ringkasan tagihan, dan portal siswa mengikuti periode ini.
+Isi **tahun ajaran** dan **semester**. Dashboard dan portal siswa mengikuti periode ini; kartu ringkasan di halaman **Tagihan** dihitung dari semua periode.
 
 ### Jenis tagihan
 
@@ -291,8 +302,8 @@ Setelah masuk, ganti password melalui menu akun di kanan atas.
 
 Halaman **Dashboard** menampilkan:
 
-- **Sisa tanggungan** — total yang belum dibayar.
-- **Total tagihan** periode aktif.
+- **Sisa tanggungan** — total yang belum dibayar (akumulasi semua periode).
+- **Total tagihan** akumulasi semua periode.
 - **Sudah dibayar** dan persentasenya.
 - **Tagihan lunas** dari total tagihan.
 - **Status siswa** (reguler/beasiswa).
@@ -306,7 +317,7 @@ Klik **Lihat tanggungan** untuk membuka daftar lengkap.
 
 Halaman ini menampilkan:
 
-- Ringkasan total tagihan, sudah dibayar, sisa, dan jumlah lunas.
+- Ringkasan total tagihan, sudah dibayar, sisa, dan jumlah lunas (akumulasi **semua periode**).
 - Tabel tagihan: jenis, semester, nominal, potongan, dibayar, sisa, jatuh tempo, status.
 - Filter semester dan status.
 - Riwayat pembayaran.
@@ -319,6 +330,8 @@ Klik ikon **mata** pada tagihan untuk melihat rincian dan pembayaran yang terkai
 2. Pada **Riwayat Pembayaran**, klik ikon **printer**.
 3. Kuitansi muncul.
 4. Klik **Cetak Kuitansi** untuk mencetak atau menyimpan sebagai PDF.
+
+Kuitansi juga menampilkan baris **Catatan** bila bendahara mengisinya saat mencatat pembayaran.
 
 ## 5. Cara Membayar
 
