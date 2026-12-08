@@ -14,6 +14,10 @@ import paymentRoutes from './modules/payments/payments.routes.js';
 import dashboardRoutes from './modules/dashboard/dashboard.routes.js';
 import reportRoutes from './modules/reports/reports.routes.js';
 import settingsRoutes from './modules/settings/settings.routes.js';
+import presensiRoutes from './modules/presensi/presensi.routes.js';
+import mapelRoutes from './modules/mapel/mapel.routes.js';
+import userRoutes from './modules/users/users.routes.js';
+import waRoutes from './modules/wa/wa.routes.js';
 
 export const app = express();
 
@@ -36,7 +40,7 @@ app.get('/api', (_req, res) => {
   res.json({
     success: true,
     data: {
-      name: 'SIBAYAR API',
+      name: 'ADIMAS API',
       version: '1.0.0',
       documentation: 'Lihat docs/API.md pada repositori proyek.',
     },
@@ -62,6 +66,10 @@ app.use('/api/bill-types', billTypeRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/settings', settingsRoutes);
+app.use('/api/presensi', presensiRoutes);
+app.use('/api/mapel', mapelRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/wa', waRoutes);
 app.use('/api', dashboardRoutes);
 
 app.use(notFoundHandler);

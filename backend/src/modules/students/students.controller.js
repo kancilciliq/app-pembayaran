@@ -61,6 +61,11 @@ export const classes = asyncHandler(async (_req, res) => {
   res.json({ success: true, data: items });
 });
 
+export const myClass = asyncHandler(async (req, res) => {
+  const items = await service.listMyClass(req.user);
+  res.json({ success: true, data: items });
+});
+
 export const detail = asyncHandler(async (req, res) => {
   const student = await service.getStudent(Number(req.params.id));
   res.json({ success: true, data: student });
@@ -180,7 +185,7 @@ export const importExcel = asyncHandler(async (req, res) => {
   try {
     parsed = await readSheetRows(req.body);
   } catch {
-    throw ApiError.badRequest('File tidak bisa dibaca. Gunakan template Excel (.xlsx) SIBAYAR.');
+    throw ApiError.badRequest('File tidak bisa dibaca. Gunakan template Excel (.xlsx) ADIMAS.');
   }
 
   const requiredHeaders = ['nisn', 'name', 'className'];

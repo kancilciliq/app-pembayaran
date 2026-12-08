@@ -1,6 +1,7 @@
 import { app } from './app.js';
 import { env } from './config/env.js';
 import { pingDatabase, pool } from './config/db.js';
+import { mulaiWorkerWA, hentikanWorkerWA } from './modules/presensi/wa.service.js';
 
 async function start() {
   try {
@@ -12,11 +13,14 @@ async function start() {
   }
 
   const server = app.listen(env.port, () => {
-    console.log(`SIBAYAR API berjalan di http://localhost:${env.port}`);
+    console.log(`ADIMAS API berjalan di http://localhost:${env.port}`);
   });
+
+  await mulaiWorkerWA();
 
   const shutdown = async (signal) => {
     console.log(`\n${signal} diterima, menutup server...`);
+    hentikanWorkerWA();
     server.close(async () => {
       await pool.end();
       process.exit(0);

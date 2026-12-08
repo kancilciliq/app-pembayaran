@@ -17,7 +17,7 @@ export function errorHandler(error, _req, res, _next) {
   if (error.code === 'ER_DUP_ENTRY') {
     return res.status(409).json({
       success: false,
-      message: 'Data yang sama sudah ada. Periksa NISN, email, atau tagihan periode ini.',
+      message: 'Data yang sama sudah ada. Periksa NISN, username, atau tagihan periode ini.',
     });
   }
 

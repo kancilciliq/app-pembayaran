@@ -11,8 +11,8 @@ const config = {
 };
 
 const admins = [
-  { name: 'Rani Puspita', email: 'admin@sibayar.local', password: 'Admin123!' },
-  { name: 'Siti Aminah', email: 'bendahara2@sibayar.local', password: 'Admin123!' },
+  { name: 'Rani Puspita', username: 'admin', password: 'Admin123!' },
+  { name: 'Siti Aminah', username: 'bendahara2', password: 'Admin123!' },
 ];
 
 async function run() {
@@ -22,17 +22,17 @@ async function run() {
     let createdAdmins = 0;
     for (const admin of admins) {
       const [existing] = await connection.query(
-        'SELECT id FROM users WHERE email = ? LIMIT 1',
-        [admin.email],
+        'SELECT id FROM users WHERE username = ? LIMIT 1',
+        [admin.username],
       );
       if (existing.length > 0) continue;
       const hash = await bcrypt.hash(admin.password, 10);
       await connection.query(
-        'INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)',
-        [admin.name, admin.email, hash, 'admin'],
+        'INSERT INTO users (name, username, password_hash, role) VALUES (?, ?, ?, ?)',
+        [admin.name, admin.username, hash, 'admin'],
       );
       createdAdmins += 1;
-      console.log(`Bendahara dibuat : ${admin.email} / ${admin.password}`);
+      console.log(`Bendahara dibuat : ${admin.username} / ${admin.password}`);
     }
 
     const [students] = await connection.query(

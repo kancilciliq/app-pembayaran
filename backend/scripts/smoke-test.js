@@ -97,7 +97,7 @@ async function run() {
   const login = ok(
     await call('/auth/login', {
       method: 'POST',
-      body: { email: 'admin@sibayar.local', password: 'Admin123!' },
+      body: { username: 'admin', password: 'Admin123!' },
     }),
     'login admin',
   );
@@ -125,7 +125,7 @@ async function run() {
     'buat siswa + akun',
   );
   const studentId = student.data.student.id;
-  assert.ok(student.data.account.email.endsWith('@siswa.sibayar.local'));
+  assert.strictEqual(student.data.account.username, '0099999999');
 
   const bill = ok(
     await call('/bills/generate', {
@@ -251,7 +251,7 @@ async function run() {
     await call('/auth/login', {
       method: 'POST',
       body: {
-        email: '0099999999',
+        username: '0099999999',
         password: student.data.account.initialPassword,
       },
     }),
@@ -317,7 +317,7 @@ async function run() {
   ok(
     await call('/auth/login', {
       method: 'POST',
-      body: { email: student.data.account.email, password: 'SiswaBaru123' },
+      body: { username: student.data.account.username, password: 'SiswaBaru123' },
     }),
     'login dengan password baru',
   );

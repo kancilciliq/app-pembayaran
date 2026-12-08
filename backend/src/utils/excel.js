@@ -7,7 +7,7 @@ const HEADER_PLAIN_TEXT = 'FF1B1B1B';
 
 export function createWorkbook() {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = 'SIBAYAR';
+  workbook.creator = 'ADIMAS';
   workbook.created = new Date();
   return workbook;
 }

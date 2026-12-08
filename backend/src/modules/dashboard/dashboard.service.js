@@ -140,7 +140,7 @@ export async function getAdminDashboard() {
 
 export async function getStudentProfile(studentId) {
   const [rows] = await pool.query(
-    `SELECT s.id, s.nisn, s.name, s.class_name, s.phone, s.status, u.email
+    `SELECT s.id, s.nisn, s.name, s.class_name, s.phone, s.status, u.username
        FROM students s
        LEFT JOIN users u ON u.student_id = s.id
       WHERE s.id = ? LIMIT 1`,
@@ -155,7 +155,7 @@ export async function getStudentProfile(studentId) {
     className: row.class_name,
     phone: row.phone,
     status: row.status,
-    email: row.email,
+    username: row.username,
   };
 }
 

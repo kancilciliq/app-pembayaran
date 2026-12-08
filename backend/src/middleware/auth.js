@@ -20,7 +20,7 @@ export const authenticate = asyncHandler(async (req, _res, next) => {
   }
 
   const [rows] = await pool.query(
-    `SELECT u.id, u.name, u.email, u.role, u.student_id, u.is_active,
+    `SELECT u.id, u.name, u.username, u.role, u.kelas, u.student_id, u.is_active,
             s.nisn, s.class_name, s.status AS student_status
        FROM users u
        LEFT JOIN students s ON s.id = u.student_id
@@ -36,11 +36,12 @@ export const authenticate = asyncHandler(async (req, _res, next) => {
   req.user = {
     id: user.id,
     name: user.name,
-    email: user.email,
+    username: user.username,
     role: user.role,
+    kelas: user.kelas,
     studentId: user.student_id,
     nisn: user.nisn,
-    className: user.class_name,
+    className: user.kelas || user.class_name,
     studentStatus: user.student_status,
   };
   return next();

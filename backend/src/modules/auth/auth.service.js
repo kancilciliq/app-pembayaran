@@ -7,30 +7,33 @@ export function toUserDto(row) {
   return {
     id: row.id,
     name: row.name,
-    email: row.email,
+    username: row.username,
     role: row.role,
+    kelas: row.kelas ?? null,
     studentId: row.student_id ?? null,
     nisn: row.nisn ?? null,
-    className: row.class_name ?? null,
+    className: row.kelas || row.class_name || null,
     studentStatus: row.student_status ?? null,
   };
 }
 
-export async function login({ email, password }) {
-  const identifier = email.trim();
+export async function login({ username, email, password }) {
+  const identifier = String(username ?? email ?? '').trim();
   const [rows] = await pool.query(
     `SELECT u.*, s.nisn, s.class_name, s.status AS student_status
        FROM users u
        LEFT JOIN students s ON s.id = u.student_id
-      WHERE u.email = ? OR (u.role = 'student' AND s.nisn = ?)
+      WHERE u.username = ?
+         OR (u.role = 'student' AND s.nisn = ?)
+         OR u.email = ?
       LIMIT 1`,
-    [identifier.toLowerCase(), identifier],
+    [identifier.toLowerCase(), identifier, identifier.toLowerCase()],
   );
 
   const user = rows[0];
   const valid = user ? await bcrypt.compare(password, user.password_hash) : false;
   if (!user || !valid || !user.is_active) {
-    throw ApiError.unauthorized('Email/NISN atau password salah.');
+    throw ApiError.unauthorized('Username atau password salah.');
   }
 
   await pool.query('UPDATE users SET last_login_at = NOW() WHERE id = ?', [user.id]);

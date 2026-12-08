@@ -4,12 +4,12 @@ import { validate } from '../../middleware/validate.js';
 import * as authService from './auth.service.js';
 
 const loginSchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .min(1, 'Email atau NISN wajib diisi.')
-    .max(64, 'Email atau NISN terlalu panjang.'),
+  username: z.string().trim().min(1).max(64).optional(),
+  email: z.string().trim().min(1).max(64).optional(),
   password: z.string().min(1, 'Password wajib diisi.'),
+}).refine((value) => value.username || value.email, {
+  message: 'Username wajib diisi.',
+  path: ['username'],
 });
 
 const passwordSchema = z

@@ -77,6 +77,15 @@ export async function listAllStudents(query) {
   return rows.map(mapStudent);
 }
 
+export async function listMyClass(user) {
+  if (!user?.kelas) return [];
+  const [rows] = await pool.query(
+    `${studentSelect} WHERE class_name = ? ORDER BY name ASC`,
+    [user.kelas],
+  );
+  return rows.map(mapStudent);
+}
+
 export async function listClasses() {
   const [rows] = await pool.query(
     'SELECT DISTINCT class_name FROM students ORDER BY class_name ASC',
@@ -92,13 +101,16 @@ export async function getStudent(id) {
 
 async function insertStudentAccount(connection, student) {
   const passwordHash = await bcrypt.hash(studentInitialPassword(student.nisn), 10);
-  const email = studentEmail(student.nisn);
   await connection.query(
-    `INSERT INTO users (name, email, password_hash, role, student_id)
+    `INSERT INTO users (name, username, password_hash, role, student_id)
      VALUES (?, ?, ?, 'student', ?)`,
-    [student.name, email, passwordHash, student.id],
+    [student.name, student.nisn, passwordHash, student.id],
   );
-  return { email, login: student.nisn, initialPassword: studentInitialPassword(student.nisn) };
+  return {
+    username: student.nisn,
+    login: student.nisn,
+    initialPassword: studentInitialPassword(student.nisn),
+  };
 }
 
 export async function createStudent(payload) {
@@ -134,10 +146,9 @@ export async function updateStudent(id, payload) {
       [payload.nisn, payload.name, payload.className, payload.phone || '', payload.status, id],
     );
 
-    const newEmail = studentEmail(payload.nisn);
     await connection.query(
-      `UPDATE users SET name = ?, email = ? WHERE student_id = ?`,
-      [payload.name, newEmail, id],
+      'UPDATE users SET name = ?, username = ? WHERE student_id = ?',
+      [payload.name, payload.nisn, id],
     );
   });
 

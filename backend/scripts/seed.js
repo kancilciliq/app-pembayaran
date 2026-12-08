@@ -129,22 +129,22 @@ async function run() {
 
     const adminHash = await bcrypt.hash('Admin123!', 10);
     const [adminResult] = await connection.query(
-      `INSERT INTO users (name, email, password_hash, role)
+      `INSERT INTO users (name, username, password_hash, role)
        VALUES (?, ?, ?, 'admin')`,
-      ['Rani Puspita', 'admin@sibayar.local', adminHash],
+      ['Rani Puspita', 'admin', adminHash],
     );
     await connection.query(
-      `INSERT INTO users (name, email, password_hash, role)
+      `INSERT INTO users (name, username, password_hash, role)
        VALUES (?, ?, ?, 'admin')`,
-      ['Siti Aminah', 'bendahara2@sibayar.local', adminHash],
+      ['Siti Aminah', 'bendahara2', adminHash],
     );
 
     for (const [nisn, name] of students) {
       const studentHash = await bcrypt.hash(nisn, 10);
       await connection.query(
-        `INSERT INTO users (name, email, password_hash, role, student_id)
+        `INSERT INTO users (name, username, password_hash, role, student_id)
          VALUES (?, ?, ?, 'student', ?)`,
-        [name, `${nisn}@siswa.sibayar.local`, studentHash, studentIdByNisn.get(nisn)],
+        [name, nisn, studentHash, studentIdByNisn.get(nisn)],
       );
     }
 
