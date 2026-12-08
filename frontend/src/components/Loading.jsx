@@ -14,7 +14,7 @@ export function FullPageLoading() {
         <img src="/logo.png" alt="" />
       </div>
       <span className="spinner" />
-      <p>Menyiapkan APP-PEMBAYARAN...</p>
+      <p>Menyiapkan ADIMAS Aplikasi Digital Madrasah...</p>
     </div>
   );
 }

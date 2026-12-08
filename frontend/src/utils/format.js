@@ -95,6 +95,8 @@ export function statusLabel(status) {
       reguler: 'Reguler',
       beasiswa: 'Beasiswa',
       admin: 'Bendahara Sekolah',
+      guru: 'Guru',
+      wali_kelas: 'Wali Kelas',
       student: 'Siswa / Orang Tua',
       cash: 'Tunai',
     }[status] || status

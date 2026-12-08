@@ -1,7 +1,7 @@
-# SIBAYAR
+# ADIMAS — Aplikasi Digital Madrasah
 
-**SIBAYAR — Sistem Informasi Administrasi Pembayaran Sekolah.**
-Aplikasi web untuk bendahara sekolah mencatat tagihan, menerima pembayaran tunai di loket, mencetak kuitansi, dan menyusun rekap. Siswa dan orang tua dapat memantau tanggungan serta riwayat pembayaran melalui portal terpisah.
+**ADIMAS Aplikasi Digital Madrasah.**
+Aplikasi web untuk bendahara sekolah mencatat tagihan, menerima pembayaran tunai di loket, mencetak kuitansi, dan menyusun rekap; plus modul **presensi** (kartu QR siswa, rekap scan, rekap mapel, kelola mapel, pengaturan jam, manajemen pengguna). Siswa dan orang tua dapat memantau tanggungan serta riwayat pembayaran melalui portal terpisah. Schema presensi kompatibel migrasi dari app-presensi — lihat `docs/MIGRASI-APP-PRESENSI.md`. *(Catatan repo: package/folder masih bernama `sibayar`.)*
 
 ![Status](https://img.shields.io/badge/status-siap%20pakai-1b5b39)
 ![Node](https://img.shields.io/badge/node-%3E%3D18-1b5b39)

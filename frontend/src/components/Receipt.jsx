@@ -13,9 +13,9 @@ export function Receipt({ payment, settings }) {
   return (
     <div className="receipt-print receipt-card">
       <div className="receipt-school">
-        <div className="receipt-school-mark">
+        {/* <div className="receipt-school-mark">
           <img src="/logo.png" alt="" />
-        </div>
+        </div> */}
         <h3>{school.name}</h3>
         <p>
           {school.address}

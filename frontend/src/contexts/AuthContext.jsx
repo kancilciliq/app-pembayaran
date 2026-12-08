@@ -42,7 +42,7 @@ export function AuthProvider({ children }) {
   }, [logout]);
 
   const login = useCallback(async (identifier, password) => {
-    const payload = await api.post('/auth/login', { email: identifier, password });
+    const payload = await api.post('/auth/login', { username: identifier, password });
     setToken(payload.data.token);
     setUser(payload.data.user);
     return payload.data.user;

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { QRCodeCanvas } from 'qrcode.react';
 import {
   ArrowUpRight,
   Download,
@@ -188,7 +189,7 @@ export function Students() {
     if (!file) return;
     if (!/\.xlsx$/i.test(file.name)) {
       setImportFile(null);
-      setImportErrors(['Gunakan file Excel .xlsx hasil template APP-PEMBAYARAN.']);
+      setImportErrors(['Gunakan file Excel .xlsx hasil template ADIMAS Aplikasi Digital Madrasah.']);
       return;
     }
     setImportFile(file);
@@ -358,6 +359,7 @@ export function Students() {
                     <th>Kelas</th>
                     <th>Nomor WA</th>
                     <th>Status</th>
+                    <th>QR Code (NISN)</th>
                     <th className="align-right">Aksi</th>
                   </tr>
                 </thead>
@@ -379,6 +381,9 @@ export function Students() {
                       <td>{student.phone || '—'}</td>
                       <td>
                         <Badge value={student.status} />
+                      </td>
+                      <td className="qr-cell">
+                        <QRCodeCanvas value={student.nisn} size={56} />
                       </td>
                       <td>
                         <div className="row-actions">

@@ -9,7 +9,16 @@ const PAGE_META = {
   '/admin/tagihan': { eyebrow: 'Penagihan', title: 'Tagihan' },
   '/admin/pembayaran': { eyebrow: 'Loket', title: 'Pembayaran' },
   '/admin/rekap': { eyebrow: 'Laporan', title: 'Rekap Pembayaran' },
+  '/admin/scan': { eyebrow: 'Presensi', title: 'Scan Presensi' },
+  '/admin/cetak-kartu-qr': { eyebrow: 'Presensi', title: 'Cetak Kartu QR' },
+  '/admin/rekap-scan': { eyebrow: 'Presensi', title: 'Rekap Scan' },
+  '/admin/rekap-mapel': { eyebrow: 'Presensi', title: 'Rekap Mapel' },
+  '/admin/mapel': { eyebrow: 'Akademik', title: 'Kelola Mapel' },
+  '/admin/pengguna': { eyebrow: 'Sistem', title: 'Manajemen Pengguna' },
   '/admin/pengaturan': { eyebrow: 'Sistem', title: 'Pengaturan' },
+  '/presensi/scan': { eyebrow: 'Presensi', title: 'Scan Presensi' },
+  '/presensi/rekap-scan': { eyebrow: 'Presensi', title: 'Rekap Scan' },
+  '/presensi/rekap-mapel': { eyebrow: 'Presensi', title: 'Rekap Mapel' },
   '/portal': { eyebrow: 'Ringkasan', title: 'Dashboard' },
   '/portal/tanggungan': { eyebrow: 'Tagihan', title: 'Tanggungan Saya' },
 };
@@ -17,7 +26,7 @@ const PAGE_META = {
 export function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
-  const meta = PAGE_META[location.pathname] || { eyebrow: 'APP-PEMBAYARAN', title: 'Halaman' };
+  const meta = PAGE_META[location.pathname] || { eyebrow: 'ADIMAS Aplikasi Digital Madrasah', title: 'Halaman' };
 
   useEffect(() => {
     setSidebarOpen(false);

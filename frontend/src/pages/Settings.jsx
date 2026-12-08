@@ -7,6 +7,8 @@ import { useToast } from '../contexts/ToastContext.jsx';
 import { ConfirmDialog } from '../components/ConfirmDialog.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 import { Loading } from '../components/Loading.jsx';
+import { PengaturanJamPanel } from './PengaturanJam.jsx';
+import { WaPengirimPanel } from '../components/WaPengirimPanel.jsx';
 
 const emptyType = { name: '', description: '' };
 
@@ -24,6 +26,11 @@ export function Settings() {
   const [deleteType, setDeleteType] = useState(null);
   const [deletingType, setDeletingType] = useState(false);
   const [busyTypeId, setBusyTypeId] = useState(null);
+  const [kelasList, setKelasList] = useState([]);
+
+  useEffect(() => {
+    api.get('/users/kelas').then((res) => setKelasList(res.data || [])).catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (!settings) return;
@@ -269,6 +276,9 @@ export function Settings() {
           </p>
         </section>
       </div>
+
+      <PengaturanJamPanel />
+      <WaPengirimPanel kelasList={kelasList} />
 
       <ConfirmDialog
         open={Boolean(deleteType)}

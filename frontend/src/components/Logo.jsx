@@ -5,8 +5,8 @@ export function Logo({ subtitle = true }) {
         <img src="/logo.png" alt="" />
       </div>
       <div className="brand-text">
-        <strong>APP-PEMBAYARAN</strong>
-        {subtitle && <span>ADMINISTRASI PEMBAYARAN</span>}
+        <strong>ADIMAS</strong>
+        {subtitle && <span>Aplikasi Digital Madrasah</span>}
       </div>
     </div>
   );

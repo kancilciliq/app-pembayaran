@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { ArrowRight, Eye, EyeOff, IdCard, LockKeyhole, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, IdCard, LockKeyhole, ShieldCheck, Sparkles, CircleCheck } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { Logo } from '../components/Logo.jsx';
+import { roleHome } from '../utils/roles.js';
 
 export function Login() {
   const { user, login } = useAuth();
@@ -13,7 +14,7 @@ export function Login() {
   const [loading, setLoading] = useState(false);
 
   if (user) {
-    return <Navigate to={user.role === 'admin' ? '/admin' : '/portal'} replace />;
+    return <Navigate to={roleHome(user.role)} replace />;
   }
 
   async function handleSubmit(event) {
@@ -22,7 +23,7 @@ export function Login() {
     setLoading(true);
     try {
       const account = await login(form.identifier.trim(), form.password);
-      navigate(account.role === 'admin' ? '/admin' : '/portal', { replace: true });
+      navigate(roleHome(account.role), { replace: true });
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -45,19 +46,28 @@ export function Login() {
         <div className="login-brand-inner">
           <Logo />
           <div className="login-pitch">
-            <span className="eyebrow light">Administrasi pembayaran madrasah</span>
+            <span className="eyebrow light">Administrasi digital madrasah</span>
             <h1>
-              Catat pembayaran,
+              Catat administrasi,
               <br />
               jaga kepercayaan.
             </h1>
             <p>
-              Satu tempat untuk bendahara mengelola tagihan dan siswa memantau tanggungan.
-              Rapi, transparan, dan siap dicetak.
+              Satu tempat untuk guru, siswa dan walimurid untuk mengelola tagihan dan memantau tanggungan.
+              Rapi, transparan, dan realtime .
             </p>
           </div>
 
           <div className="login-features">
+            <div>
+              <span className="login-feature-icon">
+                <CircleCheck size={18} />
+              </span>
+              <div>
+                <strong>Presensi mengunakan barcode</strong>
+                <span>Guru dan wali kelas dapat memantau kehadiran siswa secara realtime.</span>
+              </div>
+            </div>
             <div>
               <span className="login-feature-icon">
                 <Sparkles size={18} />
@@ -78,7 +88,7 @@ export function Login() {
             </div>
           </div>
 
-          <p className="login-brand-foot">Pembayaran dilakukan tunai di loket sekolah.</p>
+          <p className="login-brand-foot">@kancilciliq.</p>
         </div>
       </section>
 
@@ -88,7 +98,7 @@ export function Login() {
             <Logo />
           </div>
           <span className="eyebrow">Selamat datang kembali</span>
-          <h2>Masuk ke APP-PEMBAYARAN</h2>
+          <h2>Masuk ke ADIMAS Aplikasi Digital Madrasah</h2>
           {/* <p className="login-subtitle">
             Bendahara masuk dengan email. Siswa dan orang tua cukup memakai NISN dan
             password awalnya.
@@ -103,7 +113,7 @@ export function Login() {
                   type="text"
                   value={form.identifier}
                   onChange={(event) => setForm({ ...form, identifier: event.target.value })}
-                  placeholder="masukan username"
+                  placeholder="Masukkan username atau NISN"
                   autoComplete="username"
                   required
                 />
