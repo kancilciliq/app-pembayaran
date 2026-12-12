@@ -211,29 +211,26 @@ sibayar/
 | [`docs/API.md`](docs/API.md) | Daftar endpoint, autentikasi, parameter, contoh request/response. |
 | [`docs/DATABASE.md`](docs/DATABASE.md) | Skema tabel, relasi, status tagihan, dan aturan bisnis. |
 | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Deployment VPS dengan Nginx + systemd/PM2, HTTPS, backup, Docker. |
+| [`docs/DEPLOYMENT-DOKPLOY.md`](docs/DEPLOYMENT-DOKPLOY.md) | Deploy Docker di VPS dengan Dokploy, Tailscale, dan Cloudflare Tunnel. |
 | [`docs/USER-GUIDE.md`](docs/USER-GUIDE.md) | Panduan langkah demi langkah untuk bendahara dan siswa. |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Struktur kode, alur request, keputusan desain, dan pengembangan. |
 | [`docs/GITHUB.md`](docs/GITHUB.md) | Langkah detail inisialisasi Git dan push proyek ke GitHub. |
 
 ## Deployment
 
-Ringkasan cepat:
+Jalur yang disarankan: Docker di VPS dengan Dokploy, akses panel lewat Tailscale, dan publik lewat Cloudflare Tunnel. Panduan lengkap ada di [`docs/DEPLOYMENT-DOKPLOY.md`](docs/DEPLOYMENT-DOKPLOY.md).
+
+Ringkasan cepat dengan Docker Compose:
 
 ```bash
-# Backend
-cd backend
-npm ci --omit=dev
-npm run db:migrate
-NODE_ENV=production npm start
-
-# Frontend
-cd frontend
-npm ci
-npm run build
-# Sajikan dist/ dengan Nginx dan proxy /api ke backend
+cp .env.docker.example .env    # isi password MySQL dan JWT_SECRET
+docker compose up -d --build
+curl http://localhost:8080/api/health
 ```
 
-Panduan lengkap, termasuk contoh konfigurasi Nginx, systemd, HTTPS Let's Encrypt, backup harian, dan Docker Compose ada di [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+`docker-compose.dokploy.yml` dipakai untuk Dokploy: tanpa port publik, `web` tersambung ke `dokploy-network`.
+
+Panduan Nginx + systemd + HTTPS Let's Encrypt tetap tersedia di [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ## Keamanan
 

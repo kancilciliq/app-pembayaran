@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import mysql from 'mysql2/promise';
+import { withTrustedAuth } from '../src/config/db-options.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -13,13 +14,13 @@ if (!dbName || !/^[A-Za-z0-9_]+$/.test(dbName)) {
   process.exit(1);
 }
 
-const baseConfig = {
+const baseConfig = withTrustedAuth({
   host: process.env.DB_HOST || '127.0.0.1',
   port: Number(process.env.DB_PORT || 3306),
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD || '',
   multipleStatements: true,
-};
+});
 
 async function hasColumn(connection, table, column) {
   const [rows] = await connection.query(

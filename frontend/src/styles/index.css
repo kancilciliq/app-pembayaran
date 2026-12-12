@@ -252,9 +252,28 @@ ul {
 
 .sidebar-nav {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 5px;
+  min-height: 0;
   margin-top: 42px;
+  padding-right: 4px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(226, 199, 143, 0.35) transparent;
+}
+
+.sidebar-nav::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(226, 199, 143, 0.35);
+}
+
+.sidebar-nav::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 .nav-caption {
@@ -317,6 +336,7 @@ ul {
 }
 
 .sidebar-footer {
+  flex: 0 0 auto;
   margin-top: auto;
   padding-top: 22px;
 }
@@ -392,7 +412,7 @@ ul {
   backdrop-filter: blur(14px);
 }
 
-.mobile-menu {
+.topbar .mobile-menu {
   display: none;
 }
 
@@ -889,6 +909,33 @@ ul {
 .data-table.compact td,
 .data-table.compact th {
   padding: 8px 10px;
+}
+
+/* Warna kolom rekap bulanan */
+.data-table th.col-h,
+.data-table td.col-h {
+  color: #15803d;
+}
+
+.data-table th.col-i,
+.data-table td.col-i {
+  color: #2563eb;
+}
+
+.data-table th.col-s,
+.data-table td.col-s {
+  color: #d97706;
+}
+
+.data-table th.col-a,
+.data-table td.col-a {
+  color: #dc2626;
+}
+
+.data-table th.col-total,
+.data-table td.col-total {
+  color: #111827;
+  font-weight: 700;
 }
 
 .align-right {
@@ -3013,7 +3060,7 @@ ul {
     margin-left: 0;
   }
 
-  .mobile-menu {
+  .topbar .mobile-menu {
     display: grid;
   }
 

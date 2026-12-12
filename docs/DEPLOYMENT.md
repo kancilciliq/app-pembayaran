@@ -2,6 +2,8 @@
 
 Panduan ini mencakup deployment produksi di VPS Linux (Ubuntu/Debian), konfigurasi Nginx, HTTPS, systemd, backup, dan alternatif Docker Compose.
 
+> Untuk jalur Docker + Dokploy + Tailscale + Cloudflare Tunnel, lihat [`DEPLOYMENT-DOKPLOY.md`](DEPLOYMENT-DOKPLOY.md).
+
 ## Ringkasan Arsitektur Produksi
 
 ```
@@ -363,7 +365,7 @@ Uji restore di database terpisah sebelum benar-benar dibutuhkan.
 
 ## 10. Alternatif Docker Compose
 
-Repositori menyertakan `docker-compose.yml`, `backend/Dockerfile`, `frontend/Dockerfile`, dan `frontend/nginx.conf`.
+Repositori menyertakan `docker-compose.yml` (lokal/standalone), `docker-compose.dokploy.yml` (Dokploy), `backend/Dockerfile`, `frontend/Dockerfile`, dan `frontend/nginx.conf`.
 
 ```bash
 cd /var/www/sibayar
@@ -373,21 +375,22 @@ docker compose up -d --build
 docker compose logs -f api
 ```
 
-Akses `http://IP_SERVER:8080` (ubah `WEB_PORT` di `.env` bila perlu). Untuk HTTPS, letakkan Nginx/Caddy di depan atau sesuaikan konfigurasi.
+Akses `http://IP_SERVER:8080` (ubah `WEB_PORT` di `.env` bila perlu). Untuk HTTPS, letakkan Nginx/Caddy di depan, atau pakai jalur Dokploy + Cloudflare Tunnel di [`DEPLOYMENT-DOKPLOY.md`](DEPLOYMENT-DOKPLOY.md).
 
 Perintah berguna:
 
 ```bash
 docker compose ps
 docker compose exec api npm run db:migrate
-docker compose exec api npm run db:seed
 docker compose down
 ```
+
+Jangan menjalankan `db:seed` di produksi. Compose hanya menjalankan migrasi; buat admin dengan `npm run accounts:setup` (isi `ADMIN_USERNAME` dan `ADMIN_PASSWORD`).
 
 Backup volume database:
 
 ```bash
-docker compose exec db sh -c 'mysqldump -u root -p"$MYSQL_ROOT_PASSWORD" sibayar' | gzip > backup.sql.gz
+docker compose exec -T db sh -c 'exec mysqldump -u root -p"$MYSQL_ROOT_PASSWORD" sibayar' | gzip > backup.sql.gz
 ```
 
 ## Checklist Go-Live

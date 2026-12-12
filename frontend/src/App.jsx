@@ -73,6 +73,8 @@ export default function App() {
           <Route path="/presensi/scan" element={<ScanPresensi />} />
           <Route path="/presensi/rekap-scan" element={<RekapScan />} />
           <Route path="/presensi/rekap-mapel" element={<RekapMapel />} />
+          <Route path="/wali/mapel" element={<MataPelajaran />} />
+          <Route path="/wali/mapel/:id" element={<PresensiMapel />} />
           <Route path="/wali/data-siswa" element={<DataSiswaWali />} />
         </Route>
       </Route>

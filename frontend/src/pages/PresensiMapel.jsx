@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Save, Users } from 'lucide-react';
 import { api } from '../api/client.js';
+import { useAuth } from '../contexts/AuthContext.jsx';
 import { useToast } from '../contexts/ToastContext.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 import { Loading } from '../components/Loading.jsx';
@@ -14,7 +15,9 @@ const tglLokal = (d) => `${d.getFullYear()}-${dua(d.getMonth() + 1)}-${dua(d.get
 
 export function PresensiMapel() {
   const { id } = useParams();
+  const { user } = useAuth();
   const toast = useToast();
+  const basis = user?.role === 'wali_kelas' ? '/wali/mapel' : '/guru/mapel';
   const hariIni = useMemo(() => tglLokal(new Date()), []);
   const batasAwal = useMemo(() => {
     const d = new Date();
@@ -91,7 +94,7 @@ export function PresensiMapel() {
             </h2>
             <p>Isi status H / I / S / A untuk setiap siswa pada jam pelajaran yang dipilih.</p>
           </div>
-          <Link to="/guru/mapel" className="button button-ghost">
+          <Link to={basis} className="button button-ghost">
             <ArrowLeft size={16} /> Kembali
           </Link>
         </div>

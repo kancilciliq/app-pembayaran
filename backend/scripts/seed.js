@@ -1,10 +1,20 @@
 import 'dotenv/config';
 import bcrypt from 'bcryptjs';
 import mysql from 'mysql2/promise';
+import { withTrustedAuth } from '../src/config/db-options.js';
 
 const force = process.argv.includes('--force');
 
-const config = {
+if (process.env.NODE_ENV === 'production' && process.env.ALLOW_DEMO_SEED !== 'true') {
+  console.error(
+    'Seed data demo diblokir saat NODE_ENV=production. ' +
+      'Gunakan npm run accounts:setup untuk membuat admin, ' +
+      'atau set ALLOW_DEMO_SEED=true bila memang ingin data demo.',
+  );
+  process.exit(1);
+}
+
+const config = withTrustedAuth({
   host: process.env.DB_HOST || '127.0.0.1',
   port: Number(process.env.DB_PORT || 3306),
   user: process.env.DB_USER,
@@ -12,7 +22,7 @@ const config = {
   database: process.env.DB_NAME,
   multipleStatements: true,
   decimalNumbers: true,
-};
+});
 
 const students = [
   ['0071234567', 'Aisyah Nur Fadilah', '7A', '0812-3456-7890', 'reguler'],

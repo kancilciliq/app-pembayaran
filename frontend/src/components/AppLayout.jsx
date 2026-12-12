@@ -19,14 +19,26 @@ const PAGE_META = {
   '/presensi/scan': { eyebrow: 'Presensi', title: 'Scan Presensi' },
   '/presensi/rekap-scan': { eyebrow: 'Presensi', title: 'Rekap Scan' },
   '/presensi/rekap-mapel': { eyebrow: 'Presensi', title: 'Rekap Mapel' },
+  '/wali/mapel': { eyebrow: 'Akademik', title: 'Mata Pelajaran' },
+  '/wali/data-siswa': { eyebrow: 'Data Induk', title: 'Data Siswa' },
+  '/guru/scan': { eyebrow: 'Presensi', title: 'Scan Presensi' },
+  '/guru/mapel': { eyebrow: 'Akademik', title: 'Mata Pelajaran' },
   '/portal': { eyebrow: 'Ringkasan', title: 'Dashboard' },
   '/portal/tanggungan': { eyebrow: 'Tagihan', title: 'Tanggungan Saya' },
 };
 
+function metaUntuk(pathname) {
+  if (PAGE_META[pathname]) return PAGE_META[pathname];
+  const induk = Object.keys(PAGE_META)
+    .filter((kunci) => pathname.startsWith(`${kunci}/`))
+    .sort((a, b) => b.length - a.length)[0];
+  return (induk && PAGE_META[induk]) || { eyebrow: 'ADIMAS Aplikasi Digital Madrasah', title: 'Halaman' };
+}
+
 export function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
-  const meta = PAGE_META[location.pathname] || { eyebrow: 'ADIMAS Aplikasi Digital Madrasah', title: 'Halaman' };
+  const meta = metaUntuk(location.pathname);
 
   useEffect(() => {
     setSidebarOpen(false);

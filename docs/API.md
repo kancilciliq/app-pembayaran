@@ -227,7 +227,7 @@ Mengunduh seluruh data siswa ke Excel (`.xlsx`). Terima filter `search`, `classN
 
 ### `POST /students/import`
 
-Impor siswa dari file Excel. Terima body **mentah** file `.xlsx` (bukan JSON), `Content-Type: application/octet-stream`, maksimal 5 MB / 500 baris.
+Impor siswa dari file Excel. Terima body **mentah** file `.xlsx` (bukan JSON), `Content-Type: application/octet-stream`, maksimal 20 MB / 500 baris.
 
 Respons:
 

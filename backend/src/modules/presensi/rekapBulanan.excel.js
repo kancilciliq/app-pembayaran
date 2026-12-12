@@ -69,6 +69,19 @@ function isiSheet(sheet, data, meta) {
     cell.border = BORDER;
   });
 
+  const KOLOM_RINGKASAN = {
+    H: 4 + hari.length + 1,
+    I: 4 + hari.length + 2,
+    S: 4 + hari.length + 3,
+    A: 4 + hari.length + 4,
+  };
+  const WARNA_RINGKASAN = {
+    H: 'FF15803D',
+    I: 'FF2563EB',
+    S: 'FFD97706',
+    A: 'FFDC2626',
+  };
+
   siswa.forEach((s, index) => {
     const row = sheet.getRow(barisHeader + 1 + index);
     row.values = [
@@ -85,6 +98,18 @@ function isiSheet(sheet, data, meta) {
         const warna = WARNA_STATUS[cell.value];
         cell.font = { bold: true, color: { argb: warna.font } };
         cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: warna.fill } };
+      }
+      if (kolom === KOLOM_RINGKASAN.H) {
+        cell.font = { bold: true, color: { argb: WARNA_RINGKASAN.H } };
+      }
+      if (kolom === KOLOM_RINGKASAN.I) {
+        cell.font = { bold: true, color: { argb: WARNA_RINGKASAN.I } };
+      }
+      if (kolom === KOLOM_RINGKASAN.S) {
+        cell.font = { bold: true, color: { argb: WARNA_RINGKASAN.S } };
+      }
+      if (kolom === KOLOM_RINGKASAN.A) {
+        cell.font = { bold: true, color: { argb: WARNA_RINGKASAN.A } };
       }
       if (kolom === jumlahKolom && typeof cell.value === 'number') {
         cell.numFmt = '0%';

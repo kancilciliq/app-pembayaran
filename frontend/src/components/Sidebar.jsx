@@ -60,6 +60,7 @@ const waliSections = [
     caption: 'Akademik',
     items: [
       { to: '/wali/data-siswa', label: 'Data Siswa', icon: Users },
+      { to: '/wali/mapel', label: 'Mata Pelajaran', icon: BookOpen },
     ],
   },
   {

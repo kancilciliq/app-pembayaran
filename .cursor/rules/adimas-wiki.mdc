@@ -1,0 +1,14 @@
+---
+description: ADIMAS LLM Wiki rules
+alwaysApply: true
+---
+
+# ADIMAS — baca wiki dulu
+
+Repo ini punya vault Obsidian di `vault/` sebagai memori proyek.
+
+1. Sebelum mengubah kode, baca `vault/index.md` dan halaman terkait (`npm run wiki:context -- "<topik>"`).
+2. Ikuti aturan lengkap di `AGENTS.md`.
+3. Setelah mengubah kode, perbarui halaman wiki + `vault/log.md`, lalu `npm run wiki:done`.
+4. Kode adalah sumber kebenaran; perbaiki wiki bila berbeda.
+5. Jangan menaruh rahasia atau data siswa nyata di vault.

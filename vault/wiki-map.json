@@ -1,0 +1,120 @@
+{
+  "rules": [
+    {
+      "match": ["backend/src/modules/presensi/**", "backend/src/modules/mapel/**"],
+      "pages": [
+        "wiki/concepts/alur-presensi-scan.md",
+        "wiki/concepts/presensi-mapel.md",
+        "wiki/entities/backend-express.md"
+      ]
+    },
+    {
+      "match": ["backend/src/modules/auth/**", "backend/src/middleware/auth.js"],
+      "pages": [
+        "wiki/entities/auth-jwt.md",
+        "wiki/analyses/matriks-akses-peran.md"
+      ]
+    },
+    {
+      "match": ["backend/src/db/schema.sql"],
+      "pages": [
+        "wiki/entities/database-mysql.md",
+        "wiki/sources/docs-database.md"
+      ]
+    },
+    {
+      "match": ["backend/src/modules/students/**"],
+      "pages": [
+        "wiki/entities/database-mysql.md",
+        "wiki/analyses/matriks-akses-peran.md"
+      ]
+    },
+    {
+      "match": [
+        "backend/src/modules/bills/**",
+        "backend/src/modules/payments/**",
+        "backend/src/modules/bill-types/**"
+      ],
+      "pages": [
+        "wiki/concepts/alur-pembayaran.md",
+        "wiki/entities/database-mysql.md"
+      ]
+    },
+    {
+      "match": ["backend/src/modules/reports/**", "backend/src/modules/dashboard/**"],
+      "pages": ["wiki/concepts/alur-pembayaran.md", "wiki/analyses/peta-kode.md"]
+    },
+    {
+      "match": ["backend/src/modules/users/**"],
+      "pages": ["wiki/analyses/matriks-akses-peran.md", "wiki/runbooks/development.md"]
+    },
+    {
+      "match": ["backend/src/modules/wa/**"],
+      "pages": ["wiki/entities/whatsapp-fonnte.md", "wiki/concepts/alur-presensi-scan.md"]
+    },
+    {
+      "match": [
+        "backend/src/app.js",
+        "backend/src/server.js",
+        "backend/src/config/**",
+        "backend/package.json"
+      ],
+      "pages": ["wiki/entities/backend-express.md", "wiki/runbooks/development.md"]
+    },
+    {
+      "match": [
+        "backend/scripts/**",
+        "docker-compose.yml",
+        "backend/Dockerfile",
+        "frontend/Dockerfile"
+      ],
+      "pages": ["wiki/runbooks/database-migration.md", "wiki/runbooks/deploy.md"]
+    },
+    {
+      "match": [
+        "frontend/src/App.jsx",
+        "frontend/src/utils/roles.js",
+        "frontend/src/components/ProtectedRoute.jsx",
+        "frontend/src/contexts/AuthContext.jsx"
+      ],
+      "pages": ["wiki/analyses/matriks-akses-peran.md", "wiki/entities/frontend-react.md"]
+    },
+    {
+      "match": ["frontend/src/components/Sidebar.jsx", "frontend/src/components/AppLayout.jsx"],
+      "pages": ["wiki/analyses/matriks-akses-peran.md"]
+    },
+    {
+      "match": ["frontend/src/pages/**", "frontend/src/components/**"],
+      "pages": ["wiki/analyses/peta-kode.md", "wiki/entities/frontend-react.md"]
+    },
+    {
+      "match": ["frontend/src/styles/**"],
+      "pages": ["wiki/entities/frontend-react.md"]
+    },
+    {
+      "match": ["docs/API.md"],
+      "pages": ["wiki/sources/docs-api.md"]
+    },
+    {
+      "match": ["docs/DATABASE.md"],
+      "pages": ["wiki/sources/docs-database.md", "wiki/entities/database-mysql.md"]
+    },
+    {
+      "match": ["docs/ARCHITECTURE.md"],
+      "pages": ["wiki/sources/docs-architecture.md"]
+    },
+    {
+      "match": ["docs/DEPLOYMENT.md"],
+      "pages": ["wiki/sources/docs-deployment.md", "wiki/runbooks/deploy.md"]
+    },
+    {
+      "match": ["docs/MIGRASI-APP-PRESENSI.md"],
+      "pages": ["wiki/sources/docs-migrasi-app-presensi.md", "wiki/concepts/migrasi-data.md"]
+    },
+    {
+      "match": ["README.md"],
+      "pages": ["wiki/sources/readme-adimas.md", "wiki/overview.md"]
+    }
+  ],
+  "defaultPages": ["wiki/overview.md", "wiki/analyses/peta-kode.md"]
+}

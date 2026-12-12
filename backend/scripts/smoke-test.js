@@ -2,19 +2,20 @@ import assert from 'node:assert/strict';
 import 'dotenv/config';
 import mysql from 'mysql2/promise';
 import ExcelJS from 'exceljs';
+import { withTrustedAuth } from '../src/config/db-options.js';
 
 const BASE = process.env.API_URL || 'http://localhost:4000/api';
 const today = new Date().toISOString().slice(0, 10);
 const TEST_NISN = ['0099999999', '0088888888'];
 
 async function cleanupTestStudents() {
-  const connection = await mysql.createConnection({
+  const connection = await mysql.createConnection(withTrustedAuth({
     host: process.env.DB_HOST || '127.0.0.1',
     port: Number(process.env.DB_PORT || 3306),
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME,
-  });
+  }));
 
   try {
     const placeholders = TEST_NISN.map(() => '?').join(', ');

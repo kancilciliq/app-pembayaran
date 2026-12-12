@@ -28,6 +28,15 @@ export const rekapMapelSesi = asyncHandler(async (req, res) => {
   res.json({ success: true, data });
 });
 
+export const hapusRekapMapelSesi = asyncHandler(async (req, res) => {
+  const data = await service.hapusRekapMapelSesi({ ...req.query, ...req.body }, req.user);
+  res.json({
+    success: true,
+    data,
+    message: `Presensi pertemuan dihapus (${data.dihapus} baris).`,
+  });
+});
+
 export const rekapBulanan = asyncHandler(async (req, res) => {
   const data = await service.rekapBulanan(req.query, req.user);
   res.json({ success: true, data });

@@ -1,19 +1,45 @@
 import 'dotenv/config';
 import bcrypt from 'bcryptjs';
 import mysql from 'mysql2/promise';
+import { withTrustedAuth } from '../src/config/db-options.js';
 
-const config = {
+const config = withTrustedAuth({
   host: process.env.DB_HOST || '127.0.0.1',
   port: Number(process.env.DB_PORT || 3306),
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME,
-};
+});
 
-const admins = [
-  { name: 'Rani Puspita', username: 'admin', password: 'Admin123!' },
-  { name: 'Siti Aminah', username: 'bendahara2', password: 'Admin123!' },
-];
+const production = process.env.NODE_ENV === 'production';
+const customUsername = process.env.ADMIN_USERNAME;
+const adminPassword = process.env.ADMIN_PASSWORD;
+
+if (customUsername && !adminPassword) {
+  console.error('ADMIN_USERNAME diisi, tetapi ADMIN_PASSWORD kosong.');
+  process.exit(1);
+}
+
+if (production && (!customUsername || !adminPassword)) {
+  console.error(
+    'Di produksi wajib set ADMIN_USERNAME dan ADMIN_PASSWORD. ' +
+      'Contoh: ADMIN_USERNAME=admin ADMIN_PASSWORD="..." npm run accounts:setup',
+  );
+  process.exit(1);
+}
+
+const admins = customUsername
+  ? [
+      {
+        name: process.env.ADMIN_NAME || 'Administrator',
+        username: customUsername,
+        password: adminPassword,
+      },
+    ]
+  : [
+      { name: 'Rani Puspita', username: 'admin', password: 'Admin123!' },
+      { name: 'Siti Aminah', username: 'bendahara2', password: 'Admin123!' },
+    ];
 
 async function run() {
   const connection = await mysql.createConnection(config);
@@ -32,7 +58,11 @@ async function run() {
         [admin.name, admin.username, hash, 'admin'],
       );
       createdAdmins += 1;
-      console.log(`Bendahara dibuat : ${admin.username} / ${admin.password}`);
+      console.log(
+        customUsername
+          ? `Admin dibuat     : ${admin.username}`
+          : `Bendahara dibuat : ${admin.username} / ${admin.password}`,
+      );
     }
 
     const [students] = await connection.query(

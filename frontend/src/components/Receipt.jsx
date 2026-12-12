@@ -3,10 +3,10 @@ import { formatCurrency, formatDate, formatDateTime, terbilang } from '../utils/
 export function Receipt({ payment, settings }) {
   if (!payment) return null;
   const school = settings || {
-    name: 'SMP Negeri 2 Harapan',
+    name: 'MTs. Contoh',
     address: 'Jl. Pendidikan No. 12, Kota Harapan',
-    phone: '(021) 555-0123',
-    treasurerName: 'Bendahara Sekolah',
+    phone: '0812-3456-7890',
+    treasurerName: 'Admin Madrasah',
   };
   const lunas = payment.billStatus === 'lunas';
 

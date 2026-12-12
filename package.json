@@ -1,0 +1,14 @@
+{
+  "name": "adimas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ADIMAS - Aplikasi Digital Madrasah. Skrip wiki ada di tools/wiki.",
+  "scripts": {
+    "wiki:context": "node tools/wiki/context.js",
+    "wiki:sync": "node tools/wiki/sync.js",
+    "wiki:status": "node tools/wiki/sync.js --status",
+    "wiki:done": "node tools/wiki/sync.js --mark-done",
+    "wiki:lint": "node tools/wiki/lint.js",
+    "wiki:hooks": "sh tools/wiki/install-hooks.sh"
+  }
+}

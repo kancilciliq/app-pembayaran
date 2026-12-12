@@ -16,6 +16,7 @@ router.get('/rekap-scan', authorize('admin', 'wali_kelas'), controller.rekapScan
 
 router.get('/rekap-mapel', authorize('admin', 'wali_kelas'), controller.rekapMapel);
 router.get('/rekap-mapel/sesi', authorize('admin', 'wali_kelas'), controller.rekapMapelSesi);
+router.delete('/rekap-mapel/sesi', authorize('admin', 'wali_kelas'), controller.hapusRekapMapelSesi);
 
 // Rekap bulanan (gabungan scan + presensi mapel, aturan app-presensi)
 router.get('/rekap-bulanan', authorize('admin', 'wali_kelas'), controller.rekapBulanan);

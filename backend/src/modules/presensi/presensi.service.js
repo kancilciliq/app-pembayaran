@@ -322,13 +322,14 @@ export async function rekapMapelSesi(query = {}, user = {}) {
 
   const [rows] = await pool.query(
     `SELECT DATE_FORMAT(pm.tanggal, '%Y-%m-%d') AS tanggal, pm.jam, pm.kelas, pm.mapel_id, pm.guru_id,
-       m.nama AS mapel, pm.guru_id AS guru_id,
+       m.nama AS mapel, u.name AS guru,
        SUM(pm.status = 'H') AS h, SUM(pm.status = 'I') AS i, SUM(pm.status = 'S') AS s, SUM(pm.status = 'A') AS a,
        COUNT(*) AS total
      FROM presensi_mapel pm
      LEFT JOIN mapel m ON m.id = pm.mapel_id
+     LEFT JOIN users u ON u.id = pm.guru_id
      WHERE ${where.join(' AND ')}
-     GROUP BY pm.tanggal, pm.jam, pm.kelas, pm.mapel_id, pm.guru_id, m.nama
+     GROUP BY pm.tanggal, pm.jam, pm.kelas, pm.mapel_id, pm.guru_id, m.nama, u.name
      ORDER BY pm.tanggal DESC, pm.kelas, pm.jam
      LIMIT 1000`,
     params,
@@ -336,12 +337,60 @@ export async function rekapMapelSesi(query = {}, user = {}) {
   return rows.map((r) => ({ ...r, h: Number(r.h), i: Number(r.i), s: Number(r.s), a: Number(r.a), total: Number(r.total) }));
 }
 
+export async function hapusRekapMapelSesi(query = {}, user = {}) {
+  const tanggal = String(query.tanggal ?? '');
+  assertTanggal(tanggal, 'Tanggal');
+
+  const jam = Number(query.jam);
+  if (!JAM_MAPEL.includes(jam)) throw ApiError.badRequest('Jam pelajaran harus 1 sampai 4.');
+
+  const mapelId = Number(query.mapel_id ?? query.mapelId);
+  if (!Number.isInteger(mapelId) || mapelId <= 0) {
+    throw ApiError.badRequest('Mata pelajaran tidak valid.');
+  }
+
+  let kelas = String(query.kelas ?? '').trim();
+  if (!kelas) throw ApiError.badRequest('Kelas wajib diisi.');
+  if (user.role === 'wali_kelas') {
+    if (!user.kelas) throw ApiError.forbidden('Akun wali kelas belum memiliki kelas.');
+    if (kelas !== user.kelas) {
+      throw ApiError.forbidden('Anda hanya dapat menghapus presensi kelas Anda sendiri.');
+    }
+    kelas = user.kelas;
+  }
+
+  const guruIdRaw = query.guru_id ?? query.guruId;
+  const guruId = guruIdRaw === undefined || guruIdRaw === null || guruIdRaw === ''
+    ? null
+    : Number(guruIdRaw);
+  if (guruId !== null && (!Number.isInteger(guruId) || guruId <= 0)) {
+    throw ApiError.badRequest('Guru tidak valid.');
+  }
+
+  const where = ['tanggal = ?', 'jam = ?', 'kelas = ?', 'mapel_id = ?'];
+  const params = [tanggal, jam, kelas, mapelId];
+  if (guruId !== null) {
+    where.push('guru_id = ?');
+    params.push(guruId);
+  }
+
+  const [hasil] = await pool.query(
+    `DELETE FROM presensi_mapel WHERE ${where.join(' AND ')}`,
+    params,
+  );
+  if (!hasil.affectedRows) throw ApiError.notFound('Pertemuan tidak ditemukan atau sudah dihapus.');
+
+  return { tanggal, jam, kelas, mapelId, guruId, dihapus: hasil.affectedRows };
+}
+
 /* ------------------------------- Rekap bulanan ------------------------------- */
 
-/* Aturan status harian mengikuti app-presensi:
+/* Aturan status harian:
+   - A di salah satu jam 1-4 -> A, termasuk saat scan lengkap.
    - scan masuk DAN pulang lengkap -> H, kecuali jam 1-4 terisi semua dan
      tidak ada H, maka memakai I/S terbanyak atau A.
-   - scan tidak lengkap -> I/S terbanyak bila guru mengisi, selain itu A.
+   - scan tidak lengkap -> I/S terbanyak bila guru mengisi, selain itu A;
+     tidak pernah menghasilkan H.
    Hari efektif = tanggal yang punya minimal satu scan masuk, setelah jam
    pulang dibuka hari ini ikut dihitung. */
 export const BULAN_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -357,12 +406,18 @@ function izinSakitDominan(daftarStatus) {
 export function tentukanStatusHari({ masuk, pulang, mapel = {} }) {
   const terisi = Object.values(mapel);
 
+  // Satu pun A di jam 1-4 membuat status harian A, termasuk saat scan lengkap.
+  if (terisi.includes('A')) return 'A';
+
+  // H hanya boleh bila scan masuk dan pulang sama-sama ada.
   if (masuk && pulang) {
     const semuaTerisi = JAM_MAPEL.every((jam) => mapel[jam]);
     const tidakAdaHadir = JAM_MAPEL.every((jam) => mapel[jam] && mapel[jam] !== 'H');
-    if (semuaTerisi && !tidakAdaHadir) return izinSakitDominan(terisi) || 'A';
+    if (semuaTerisi && tidakAdaHadir) return izinSakitDominan(terisi) || 'A';
     return 'H';
   }
+
+  // Tanpa scan lengkap: hanya I/S dari mapel yang boleh menggantikan A.
   return izinSakitDominan(terisi) || 'A';
 }
 

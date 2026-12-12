@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import mysql from 'mysql2/promise';
+import { withTrustedAuth } from '../src/config/db-options.js';
 
 /* =====================================================================
    migrate-from-app-presensi.js
@@ -30,21 +31,21 @@ import mysql from 'mysql2/promise';
    Aman dijalankan ulang (INSERT IGNORE + ON DUPLICATE KEY; tidak menghapus data).
    ===================================================================== */
 
-const srcConfig = {
+const srcConfig = withTrustedAuth({
   host: process.env.SOURCE_DB_HOST || '127.0.0.1',
   port: Number(process.env.SOURCE_DB_PORT || 3306),
   user: process.env.SOURCE_DB_USER || process.env.DB_USER || 'root',
   password: process.env.SOURCE_DB_PASSWORD || '',
   database: process.env.SOURCE_DB_NAME || 'db_sekolah',
-};
+});
 
-const dstConfig = {
+const dstConfig = withTrustedAuth({
   host: process.env.DB_HOST || '127.0.0.1',
   port: Number(process.env.DB_PORT || 3306),
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME,
-};
+});
 
 const NISN_RE = /^\d{10}$/;
 const KUNCI_JAM = ['jam_masuk_mulai', 'jam_masuk_batas', 'jam_pulang_mulai'];

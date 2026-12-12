@@ -1,0 +1,12 @@
+#!/bin/sh
+# Dijalankan git setelah commit. Menulis vault/wiki/inbox.md bila ada
+# perubahan kode yang belum didokumentasikan. Tidak pernah menggagalkan commit.
+cd "$(git rev-parse --show-toplevel)" || exit 0
+
+# Git hook sering berjalan tanpa PATH shell login.
+PATH="/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:$PATH"
+export PATH
+command -v node >/dev/null 2>&1 || exit 0
+
+node tools/wiki/sync.js --hook >/dev/null 2>&1 || true
+exit 0

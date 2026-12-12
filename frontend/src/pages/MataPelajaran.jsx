@@ -2,12 +2,15 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, ChevronRight, Users } from 'lucide-react';
 import { useApi } from '../hooks/useApi.js';
+import { useAuth } from '../contexts/AuthContext.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 import { Loading } from '../components/Loading.jsx';
 
 export function MataPelajaran() {
+  const { user } = useAuth();
   const { data, loading, error, reload } = useApi('/mapel/saya');
   const daftar = data?.data || [];
+  const basis = user?.role === 'wali_kelas' ? '/wali/mapel' : '/guru/mapel';
 
   const perMapel = useMemo(() => {
     const peta = new Map();
@@ -56,7 +59,7 @@ export function MataPelajaran() {
                 </div>
                 <div className="row-actions" style={{ flexWrap: 'wrap' }}>
                   {m.kelas.map((k) => (
-                    <Link key={k.mengajarId} to={`/guru/mapel/${k.mengajarId}`} className="button button-ghost">
+                    <Link key={k.mengajarId} to={`${basis}/${k.mengajarId}`} className="button button-ghost">
                       <Users size={16} />
                       Kelas {k.kelas} · {k.jumlahSiswa} siswa
                       <ChevronRight size={16} />

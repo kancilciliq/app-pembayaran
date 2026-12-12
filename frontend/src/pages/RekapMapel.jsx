@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Printer, BookOpenCheck, FileSpreadsheet } from 'lucide-react';
+import { Printer, BookOpenCheck, FileSpreadsheet, Trash2 } from 'lucide-react';
 import { api } from '../api/client.js';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { useToast } from '../contexts/ToastContext.jsx';
 import { useSettings } from '../contexts/SettingsContext.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 import { Loading } from '../components/Loading.jsx';
+import { ConfirmDialog } from '../components/ConfirmDialog.jsx';
 import { printArea, formatDate } from '../utils/format.js';
 
 const persen = (h, total) => (total ? `${Math.round((h / total) * 100)}%` : '-');
@@ -38,6 +39,8 @@ export function RekapMapel() {
   const [mapelList, setMapelList] = useState([]);
   const [kelasList, setKelasList] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [hapusSesi, setHapusSesi] = useState(null);
+  const [menghapus, setMenghapus] = useState(false);
 
   useEffect(() => {
     api.get('/mapel/aktif').then((r) => setMapelList(r.data || [])).catch(() => {});
@@ -77,6 +80,27 @@ export function RekapMapel() {
       await api.download('/presensi/rekap-bulanan.xlsx', params, 'Rekap_Bulanan.xlsx');
     } catch (err) {
       toast.error(err.message || 'Gagal mengunduh Excel.');
+    }
+  };
+
+  const hapusPertemuan = async () => {
+    if (!hapusSesi) return;
+    setMenghapus(true);
+    try {
+      const res = await api.delete('/presensi/rekap-mapel/sesi', {
+        tanggal: hapusSesi.tanggal,
+        jam: hapusSesi.jam,
+        kelas: hapusSesi.kelas,
+        mapel_id: hapusSesi.mapel_id,
+        guru_id: hapusSesi.guru_id,
+      });
+      toast.success(res.message || 'Presensi pertemuan dihapus.');
+      setHapusSesi(null);
+      await muat();
+    } catch (err) {
+      toast.error(err.message || 'Gagal menghapus pertemuan.');
+    } finally {
+      setMenghapus(false);
     }
   };
 
@@ -188,7 +212,7 @@ export function RekapMapel() {
                     <tr>
                       <th>No</th><th>NISN</th><th>Nama</th><th>Kelas</th>
                       {bulanan.hari.map((h) => <th key={h.tanggal} title={formatDate(h.tanggal)}>{h.hari}</th>)}
-                      <th>H</th><th>I</th><th>S</th><th>A</th><th>Total</th><th>% Hadir</th>
+                      <th className="col-h">H</th><th className="col-i">I</th><th className="col-s">S</th><th className="col-a">A</th><th className="col-total">Total</th><th>% Hadir</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -199,8 +223,8 @@ export function RekapMapel() {
                         <td>{s.name}</td>
                         <td>{s.kelas}</td>
                         {s.harian.map((st, j) => <td key={`${s.nisn}-${j}`}>{st}</td>)}
-                        <td>{s.h}</td><td>{s.i}</td><td>{s.s}</td><td>{s.a}</td>
-                        <td>{s.total}</td>
+                        <td className="col-h">{s.h}</td><td className="col-i">{s.i}</td><td className="col-s">{s.s}</td><td className="col-a">{s.a}</td>
+                        <td className="col-total">{s.total}</td>
                         <td>{s.persen === null ? '-' : `${Math.round(s.persen * 100)}%`}</td>
                       </tr>
                     ))}
@@ -214,7 +238,7 @@ export function RekapMapel() {
             <div className="table-wrap">
               <table className="data-table">
                 <thead>
-                  <tr><th>Tanggal</th><th>Jam</th><th>Kelas</th><th>Mata Pelajaran</th><th>H</th><th>I</th><th>S</th><th>A</th></tr>
+                  <tr><th>Tanggal</th><th>Jam</th><th>Kelas</th><th>Mata Pelajaran</th><th>H</th><th>I</th><th>S</th><th>A</th><th className="align-right">Aksi</th></tr>
                 </thead>
                 <tbody>
                   {sesi.map((s) => (
@@ -224,6 +248,19 @@ export function RekapMapel() {
                       <td>{s.kelas}</td>
                       <td>{s.mapel || '-'}</td>
                       <td>{s.h}</td><td>{s.i}</td><td>{s.s}</td><td>{s.a}</td>
+                      <td>
+                        <div className="row-actions" style={{ justifyContent: 'flex-end' }}>
+                          <button
+                            type="button"
+                            className="icon-button danger"
+                            title="Hapus pertemuan"
+                            aria-label={`Hapus presensi ${s.mapel || 'mapel'} kelas ${s.kelas} tanggal ${formatDate(s.tanggal)} jam ${s.jam}`}
+                            onClick={() => setHapusSesi(s)}
+                          >
+                            <Trash2 size={17} />
+                          </button>
+                        </div>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -232,6 +269,18 @@ export function RekapMapel() {
           )
         )}
       </section>
+
+      <ConfirmDialog
+        open={Boolean(hapusSesi)}
+        onClose={() => { if (!menghapus) setHapusSesi(null); }}
+        onConfirm={hapusPertemuan}
+        loading={menghapus}
+        title="Hapus presensi pertemuan?"
+        confirmLabel="Hapus Pertemuan"
+        message={hapusSesi
+          ? `Presensi ${hapusSesi.mapel || 'mata pelajaran'} kelas ${hapusSesi.kelas} tanggal ${formatDate(hapusSesi.tanggal)} jam ke-${hapusSesi.jam} akan dihapus permanen. Rekap akan dihitung ulang setelah penghapusan.`
+          : ''}
+      />
     </div>
   );
 }
