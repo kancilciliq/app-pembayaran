@@ -15,11 +15,16 @@ mkdir -p "$BACKUP_DIR"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 FILE="$BACKUP_DIR/adimas-$STAMP.sql.gz"
 
-mysqldump --defaults-extra-file="$DEFAULTS_FILE" \
+mysqldump --defaults-file="$DEFAULTS_FILE" --no-tablespaces \
   --single-transaction --quick --routines --triggers "$DB_NAME" \
   | gzip > "$FILE"
 
 gzip -t "$FILE"
+if ! gzip -dc "$FILE" | grep -qm1 'CREATE TABLE'; then
+  rm -f "$FILE"
+  echo "Backup gagal: dump tidak berisi tabel." >&2
+  exit 1
+fi
 find "$BACKUP_DIR" -type f -name 'adimas-*.sql.gz' -mtime +"$KEEP_DAYS" -delete
 
 echo "Backup selesai: $FILE"
