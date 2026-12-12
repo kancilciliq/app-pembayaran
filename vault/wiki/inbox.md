@@ -10,4 +10,4 @@ updated: 2026-12-12
 
 Tidak ada perubahan tertunda. Wiki dianggap sinkron dengan kode.
 
-Terakhir dihitung: 2026-12-12T13:37:46.627Z
+Terakhir dihitung: 2026-12-12T14:18:06.286Z
