@@ -85,3 +85,22 @@ migrasi berjalan, admin dibuat lewat `accounts:setup`, login dan `GET /api/setti
 `http://localhost:8080` berhasil. `docker compose -f docker-compose.dokploy.yml config` valid.
 
 Halaman diperbarui: [[troubleshooting]].
+
+## [2026-12-12] deploy | ADIMAS live di adimas.mts-musidomulyo.cloud
+
+Deploy produksi memakai **Nginx + PM2 + MySQL** di VPS Ubuntu, bukan Dokploy.
+Alasannya: RAM server 2,2 GB dan port 80/443/3000 sudah dipakai aplikasi lain,
+sedangkan Dokploy butuh port dan RAM lebih besar.
+
+- Kode di `/var/www/adimas` milik user `deploy`; API berjalan sebagai PM2 `adimas-api` di port 4000.
+- Database MySQL terpisah `adimas` dengan user terbatas; data aplikasi lama tidak disentuh.
+- Nginx menjadi pintu masuk domain, memakai `CF-Connecting-IP` dari Cloudflare dan batas upload 20 MB.
+- Sertifikat Let's Encrypt dipasang dengan certbot dan redirect HTTP ke HTTPS.
+- Admin pertama dibuat lewat `accounts:setup`; tidak ada akun demo produksi.
+- Backup native `deploy/backup-db-native.sh` dijadwalkan lewat cron dan diuji restore ke database terpisah.
+- Akses SSH user `deploy` dibatasi ke kunci `openbot-deploy`; kunci agen lain di `authorized_keys` dihapus.
+
+Verifikasi: `/api/health` 200 lewat domain, login admin 200, frontend dan aset 200,
+PM2 aktif dan tersimpan, `pm2-deploy` enabled.
+
+Halaman diperbarui: [[deploy]], [[docs-deployment-vps]], [[docs-deployment-dokploy]], [[readme-adimas]].

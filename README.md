@@ -197,9 +197,14 @@ sibayar/
 │   ├── API.md
 │   ├── ARCHITECTURE.md
 │   ├── DATABASE.md
+│   ├── DEPLOYMENT-VPS.md
 │   ├── DEPLOYMENT.md
+│   ├── DEPLOYMENT-DOKPLOY.md
 │   ├── GITHUB.md
 │   └── USER-GUIDE.md
+├── deploy/
+│   ├── backup-db.sh
+│   └── backup-db-native.sh
 ├── docker-compose.yml
 └── README.md
 ```
@@ -210,7 +215,8 @@ sibayar/
 |---|---|
 | [`docs/API.md`](docs/API.md) | Daftar endpoint, autentikasi, parameter, contoh request/response. |
 | [`docs/DATABASE.md`](docs/DATABASE.md) | Skema tabel, relasi, status tagihan, dan aturan bisnis. |
-| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Deployment VPS dengan Nginx + systemd/PM2, HTTPS, backup, Docker. |
+| [`docs/DEPLOYMENT-VPS.md`](docs/DEPLOYMENT-VPS.md) | Jalur produksi saat ini: Nginx + PM2 + MySQL, Cloudflare, HTTPS, backup, rollback. |
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Deployment VPS umum dengan Nginx + systemd/PM2, HTTPS, backup, Docker. |
 | [`docs/DEPLOYMENT-DOKPLOY.md`](docs/DEPLOYMENT-DOKPLOY.md) | Deploy Docker di VPS dengan Dokploy, Tailscale, dan Cloudflare Tunnel. |
 | [`docs/USER-GUIDE.md`](docs/USER-GUIDE.md) | Panduan langkah demi langkah untuk bendahara dan siswa. |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Struktur kode, alur request, keputusan desain, dan pengembangan. |
@@ -218,9 +224,19 @@ sibayar/
 
 ## Deployment
 
-Jalur yang disarankan: Docker di VPS dengan Dokploy, akses panel lewat Tailscale, dan publik lewat Cloudflare Tunnel. Panduan lengkap ada di [`docs/DEPLOYMENT-DOKPLOY.md`](docs/DEPLOYMENT-DOKPLOY.md).
+Produksi saat ini berjalan di `https://adimas.mts-musidomulyo.cloud` dengan **Nginx + PM2 + MySQL** di VPS Ubuntu. Cloudflare menjadi proxy HTTPS, API berjalan di `127.0.0.1:4000`, dan frontend statis disajikan Nginx. Panduan lengkap, termasuk update, backup, dan rollback: [`docs/DEPLOYMENT-VPS.md`](docs/DEPLOYMENT-VPS.md).
 
-Ringkasan cepat dengan Docker Compose:
+Ringkasan update di server:
+
+```bash
+cd /var/www/adimas
+git pull --ff-only origin main
+cd backend && npm ci --omit=dev && npm run db:migrate
+cd ../frontend && npm ci && VITE_API_URL=/api npm run build
+pm2 restart adimas-api --update-env
+```
+
+Jalur Docker tetap tersedia untuk server khusus:
 
 ```bash
 cp .env.docker.example .env    # isi password MySQL dan JWT_SECRET
@@ -228,9 +244,7 @@ docker compose up -d --build
 curl http://localhost:8080/api/health
 ```
 
-`docker-compose.dokploy.yml` dipakai untuk Dokploy: tanpa port publik, `web` tersambung ke `dokploy-network`.
-
-Panduan Nginx + systemd + HTTPS Let's Encrypt tetap tersedia di [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+`docker-compose.dokploy.yml` dipakai untuk Dokploy: tanpa port publik, `web` tersambung ke `dokploy-network`. Panduan Docker + Dokploy + Tailscale + Cloudflare Tunnel ada di [`docs/DEPLOYMENT-DOKPLOY.md`](docs/DEPLOYMENT-DOKPLOY.md).
 
 ## Keamanan
 
@@ -260,7 +274,7 @@ Fitur berikut **belum** tersedia dan dapat menjadi pengembangan lanjutan:
 - Pembayaran **online** (transfer/QRIS/payment gateway). Versi ini khusus tunai di loket.
 - **Satu akun orang tua untuk beberapa anak**. Saat ini satu akun terhubung ke satu siswa.
 - **Notifikasi WhatsApp/email** otomatis untuk pengingat tunggakan.
-- **Backup otomatis terjadwal** dari dalam aplikasi (gunakan cron + `mysqldump`).
+- **Backup otomatis dari dalam aplikasi**. Di server produksi saat ini backup berjalan lewat cron + `mysqldump`; lihat [`docs/DEPLOYMENT-VPS.md`](docs/DEPLOYMENT-VPS.md).
 - **Multi-sekolah** dalam satu instalasi. Pengaturan hanya untuk satu sekolah.
 - **Audit log** perubahan data.
 - **Cetak langsung ke printer thermal**; kuitansi dicetak melalui dialog print browser.

@@ -1,6 +1,11 @@
 # Deploy ADIMAS di VPS: Dokploy + Tailscale + Cloudflare Tunnel
 
-Panduan ini adalah jalur utama deploy produksi: server Ubuntu, Docker, panel Dokploy, akses lewat GitHub, panel privat lewat Tailscale, dan publik lewat Cloudflare Tunnel tanpa membuka port 80/443.
+> **Status:** jalur ini opsional, bukan produksi saat ini. Server
+> `adimas.mts-musidomulyo.cloud` memakai Nginx + PM2 + MySQL karena RAM 2,2 GB
+> dan port 80/443/3000 sudah dipakai aplikasi lain. Lihat
+> [`DEPLOYMENT-VPS.md`](DEPLOYMENT-VPS.md) untuk jalur yang benar-benar dipakai.
+
+Panduan ini untuk server Ubuntu khusus yang menjalankan Docker, panel Dokploy, akses lewat GitHub, panel privat lewat Tailscale, dan publik lewat Cloudflare Tunnel tanpa membuka port 80/443.
 
 Panduan Nginx + systemd lama tetap ada di [`DEPLOYMENT.md`](DEPLOYMENT.md) sebagai alternatif.
 

@@ -16,6 +16,7 @@ Mulai dari [[overview|ringkasan proyek]], lalu pilih halaman sesuai kebutuhan. A
 - [[docs-api]] — Peta endpoint REST dan hak akses yang didokumentasikan.
 - [[docs-database]] — Skema tabel, relasi, dan catatan integritas data.
 - [[docs-deployment]] — Deployment VPS, Nginx, systemd, backup, dan Docker.
+- [[docs-deployment-vps]] — Jalur produksi Nginx + PM2 + MySQL di VPS saat ini.
 - [[docs-deployment-dokploy]] — Deploy Docker di VPS dengan Dokploy, Tailscale, dan Cloudflare Tunnel.
 - [[docs-migrasi-app-presensi]] — Pemetaan data dari app-presensi ke ADIMAS.
 

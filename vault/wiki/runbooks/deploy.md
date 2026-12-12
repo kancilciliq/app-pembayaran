@@ -2,23 +2,27 @@
 title: Runbook Deploy
 type: runbook
 updated: 2026-12-12
-tags: [runbook, deploy, produksi, docker]
+tags: [runbook, deploy, produksi, nginx, pm2, docker]
 sources:
+  - docs/DEPLOYMENT-VPS.md
   - docs/DEPLOYMENT.md
   - docs/DEPLOYMENT-DOKPLOY.md
   - docker-compose.yml
   - docker-compose.dokploy.yml
   - deploy/backup-db.sh
+  - deploy/backup-db-native.sh
   - backend/Dockerfile
   - frontend/Dockerfile
-summary: Deploy produksi lewat Docker/Dokploy atau Nginx/systemd, termasuk backup dan rollback.
+summary: Deploy produksi Nginx + PM2 + MySQL, Docker/Dokploy, backup, dan rollback.
 ---
 
 # Runbook: Deploy
 
-Dua jalur produksi:
+Jalur produksi saat ini (sejak 2026-12-12): **Nginx + PM2 + MySQL** di VPS Ubuntu, di belakang Cloudflare. Panduan lengkap: [[docs-deployment-vps]].
 
-1. **Docker + Dokploy + Cloudflare Tunnel** (disarankan). Detail di [[docs-deployment-dokploy]].
+Jalur lain tetap tersedia:
+
+1. **Docker + Dokploy + Cloudflare Tunnel** untuk server khusus. Detail di [[docs-deployment-dokploy]].
 2. **Nginx + systemd** di VPS dengan IP publik. Detail di [[docs-deployment]].
 
 Arsitektur Docker:
@@ -29,14 +33,28 @@ Internet -> Cloudflare -> Tunnel -> cloudflared
 Admin -> Tailscale -> Dokploy :3000
 ```
 
-Arsitektur Nginx/systemd:
+Arsitektur Nginx + PM2 (dipakai saat ini):
 
 ```text
-Internet -> Nginx (80/443)
-  /       -> frontend/dist (SPA)
-  /api/   -> 127.0.0.1:4000 (Express)
-                -> MySQL localhost
+Internet -> Cloudflare -> Nginx (80/443)
+  /       -> /var/www/adimas/frontend/dist (SPA)
+  /api/   -> 127.0.0.1:4000 (Express, pm2 "adimas-api")
+                -> MySQL localhost (database "adimas")
 ```
+
+## Produksi saat ini
+
+| Komponen | Nilai |
+|---|---|
+| URL | `https://adimas.mts-musidomulyo.cloud` |
+| Aplikasi | `/var/www/adimas` |
+| API | PM2 `adimas-api`, port 4000, user `deploy` |
+| Frontend | `/var/www/adimas/frontend/dist` |
+| Env API | `/var/www/adimas/backend/.env` (mode 600) |
+| Nginx | `/etc/nginx/sites-available/adimas` |
+| Database | `adimas`, user `adimas_user`@`localhost` |
+| TLS | Let's Encrypt, redirect HTTP ke HTTPS |
+| Backup | `/home/deploy/backups/adimas`, retensi 30 hari |
 
 ## Prasyarat
 
@@ -75,29 +93,20 @@ PORT=4000
 CORS_ORIGIN=https://adimas.sekolah.sch.id
 ```
 
-Jalankan sebagai systemd:
-
-```ini
-[Unit]
-Description=ADIMAS API
-After=network.target mysql.service
-
-[Service]
-WorkingDirectory=/var/www/adimas/backend
-ExecStart=/usr/bin/node src/server.js
-Restart=always
-EnvironmentFile=/var/www/adimas/backend/.env
-User=www-data
-
-[Install]
-WantedBy=multi-user.target
-```
+Jalankan dengan PM2 (dipakai di produksi):
 
 ```bash
-systemctl daemon-reload
-systemctl enable --now adimas
-systemctl status adimas
+cd /var/www/adimas/backend
+pm2 start src/server.js --name adimas-api --time
+pm2 save
+
+# sekali saja agar hidup setelah reboot
+sudo env PATH=/usr/bin:/bin pm2 startup systemd -u deploy --hp /home/deploy
+pm2 save
+pm2 status
 ```
+
+Alternatif systemd: buat unit `adimas.service` dengan `ExecStart=/usr/bin/node src/server.js`, `WorkingDirectory=/var/www/adimas/backend`, `EnvironmentFile=/var/www/adimas/backend/.env`, lalu `systemctl enable --now adimas`.
 
 ## 3. Frontend
 
@@ -145,27 +154,38 @@ certbot --nginx -d adimas.sekolah.sch.id
 
 ```bash
 cd /var/www/adimas
-git pull
+git pull --ff-only origin main
 cd backend && npm ci --omit=dev && npm run db:migrate
 cd ../frontend && npm ci && VITE_API_URL=/api npm run build
-systemctl restart adimas
+pm2 restart adimas-api --update-env
+pm2 save
 ```
 
 ## 7. Backup
 
+Script native (tanpa Docker): `deploy/backup-db-native.sh`. Kredensial dibaca dari `~/.my-adimas.cnf` (mode 600).
+
 ```bash
-mysqldump -u adimas -p adimas | gzip > /backup/adimas-$(date +%F).sql.gz
+/var/www/adimas/deploy/backup-db-native.sh
 ```
 
-Simpan minimal 30 hari. Uji restore ke database terpisah secara berkala.
+Contoh cron user `deploy`:
+
+```cron
+15 2 * * * /var/www/adimas/deploy/backup-db-native.sh >> /home/deploy/backups/backup.log 2>&1
+```
+
+Simpan minimal 30 hari dan uji restore ke database terpisah secara berkala. Jalur Docker memakai `deploy/backup-db.sh`.
 
 ## 8. WhatsApp worker
 
 Worker berjalan di dalam proses API. **Jalankan hanya satu instance backend** (satu proses systemd), kecuali worker dipisah. Beberapa instance bisa mengirim pesan ganda.
 
-## 9. Docker dan Dokploy
+## 9. Docker dan Dokploy (opsional)
 
-Jalur utama memakai `docker-compose.dokploy.yml`: `db` dan `api` hanya di network internal, `web` tersambung ke `dokploy-network`, tanpa port publik. Domain diatur di panel Dokploy pada service `web` port 80, lalu diarahkan dari Cloudflare Tunnel ke `dokploy-traefik:80`.
+Docker + Dokploy **tidak dipakai** di VPS produksi saat ini karena RAM 2,2 GB dan port 80/443/3000 sudah dipakai aplikasi lain. Jalur ini cocok untuk server khusus.
+
+`docker-compose.dokploy.yml`: `db` dan `api` hanya di network internal, `web` tersambung ke `dokploy-network`, tanpa port publik. Domain diatur di panel Dokploy pada service `web` port 80, lalu diarahkan dari Cloudflare Tunnel ke `dokploy-traefik:80`.
 
 - Panel Dokploy hanya lewat Tailscale; port 3000 ditolak dari firewall publik.
 - Saat memakai Tunnel, HTTPS domain Dokploy dimatikan; Cloudflare memakai Full (strict).
@@ -173,9 +193,7 @@ Jalur utama memakai `docker-compose.dokploy.yml`: `db` dan `api` hanya di networ
 - Admin pertama: `accounts:setup` dengan `ADMIN_USERNAME` dan `ADMIN_PASSWORD`.
 - Backup: `deploy/backup-db.sh`, dijalankan dari root repo.
 
-`docker-compose.yml` tetap tersedia untuk uji lokal/standalone dengan port `WEB_PORT`. Build image belum diuji di mesin pengembangan karena Docker tidak terpasang.
-
-Panduan langkah demi langkah: [[docs-deployment-dokploy]].
+`docker-compose.yml` tersedia untuk uji lokal/standalone dengan port `WEB_PORT`. Build image sudah diuji lokal lewat Colima dan `docker compose up -d --build`. Halaman terkait: [[docs-deployment-dokploy]].
 
 ## Checklist go-live
 
@@ -187,11 +205,20 @@ Panduan langkah demi langkah: [[docs-deployment-dokploy]].
 - [ ] Kartu QR dicetak dan diuji scan.
 - [ ] Pengirim WhatsApp per kelas dikonfigurasi dan diuji.
 - [ ] Backup otomatis berjalan dan restore diuji.
-- [ ] HTTPS aktif.
-- [ ] Panel Dokploy hanya lewat Tailscale dan 2FA aktif.
-- [ ] Port 80/443/3000 tertutup dari publik.
+- [ ] HTTPS aktif, redirect HTTP, dan Cloudflare Full (strict).
+- [ ] `pm2 save` dan service `pm2-deploy` enabled.
+- [ ] Port 4000 dan 3306 tidak terbuka ke publik.
+- [ ] Hanya kunci SSH `openbot-deploy` yang aktif.
 
 ## Rollback
+
+Jalur Nginx + PM2 (produksi saat ini):
+
+1. `pm2 stop adimas-api`.
+2. `git checkout <commit-sebelumnya>` di `/var/www/adimas`.
+3. Restore backup database bila migrasi mengubah data.
+4. `npm ci` backend/frontend dan build ulang frontend.
+5. `pm2 start adimas-api`, lalu cek `/api/health`.
 
 Jalur Docker/Dokploy:
 
@@ -199,16 +226,9 @@ Jalur Docker/Dokploy:
 2. Bila migrasi mengubah data, restore backup dari `deploy/backup-db.sh` ke database.
 3. Cek `/api/health` dan login.
 
-Jalur Nginx/systemd:
-
-1. `systemctl stop adimas`.
-2. `git checkout <tag-sebelumnya>`.
-3. Restore backup database bila migrasi mengubah data.
-4. Build ulang frontend.
-5. `systemctl start adimas`.
-
 ## Halaman terkait
 
+- [[docs-deployment-vps]]
 - [[docs-deployment]]
 - [[docs-deployment-dokploy]]
 - [[database-migration]]
